@@ -1,22 +1,43 @@
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import './globals.css';
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+import ParallaxBackground from "@/components/hero/parallax-bg";
+import { CMSProvider } from "@/components/cms/CMSProvider";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: 'helvetecha | Experimental Digital Development',
-  description: 'Penyedia jasa digital experimental development. Membangun masa depan digital dengan teknologi mutakhir.',
+  title: "Helvetecha | Berhenti Mencari Sistem yang Tepat. Mulailah Membuatnya.",
+  description:
+    "Setiap bisnis punya cara kerja yang unik. Kami merancang sistem digital khusus yang mengikuti alur operasional Anda, bukan memaksa Anda menerima sesuatu yang setengah sempurna.",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="id">
-      <body className={inter.className}>{children}</body>
+    <html
+      lang="id"
+      className={`${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}
+    >
+      <body className="bg-[#F4F4F2] text-zinc-900 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-950">
+        <CMSProvider>
+          <ParallaxBackground />
+          <div className="relative z-10 w-full min-h-dvh">{children}</div>
+        </CMSProvider>
+      </body>
     </html>
   );
 }

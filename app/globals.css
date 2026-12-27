@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f4f2;
+  --surface: #ffffff;
+  --foreground: #18181b;
+  --muted: #52525b;
+  --hairline: #e2e2df;
+  --brand-emerald: #059669;
+  --brand-emerald-bright: #10b981;
+  --brand-teal: #0d9488;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Clean Gallery Studio Backdrop — seamless with mix-blend-multiply pure-white hero photo */
+.studio-canvas-bg {
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 0%,
+    #f9f9f8 0%,
+    #f4f4f2 55%,
+    #eeeeeb 100%
+  );
+}
+
+/* Tactile 3D Ceramic / Studio Surface Elevation */
+.tactile-surface {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f9f8 100%);
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 10px 26px -12px rgba(24, 24, 27, 0.1),
+    0 2px 6px -1px rgba(24, 24, 27, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.tactile-surface:hover {
+  box-shadow:
+    0 2px 4px rgba(24, 24, 27, 0.06),
+    0 24px 44px -16px rgba(5, 150, 105, 0.16),
+    0 12px 24px -12px rgba(24, 24, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Refined Light Scrollbar for Overlay Sheets */
+.editorial-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(24, 24, 27, 0.16);
+  border-radius: 9999px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(5, 150, 105, 0.45);
+}
+
+/* Compact-height desktop safeguard (e.g. 1280x720 / 1366x768) */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .ref-header {
+    height: 3.75rem;
+  }
+  .ref-copy-block {
+    padding-top: 4.5vh;
+  }
 }
