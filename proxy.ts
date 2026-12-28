@@ -9,7 +9,12 @@ const REMEMBER_MAX_AGE = 60 * 60 * 24 * 30;
 
 function extractSubdomain(hostname: string): string | null {
   const clean = hostname.split(":")[0].toLowerCase().trim();
-  if (!clean || clean === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(clean)) {
+  if (
+    !clean ||
+    clean === "localhost" ||
+    clean.endsWith(".vercel.app") ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(clean)
+  ) {
     return null;
   }
 

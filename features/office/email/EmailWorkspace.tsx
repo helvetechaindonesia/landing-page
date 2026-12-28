@@ -32,6 +32,20 @@ interface EmailWorkspaceProps {
   onUnreadChange?: (count: number) => void;
 }
 
+function getProviderBadgeLabel(transport: EmailTransportStatus | null): string {
+  if (!transport?.outboundConfigured) return "Belum diset";
+  switch (transport.outboundProvider) {
+    case "resend":
+      return "Resend API";
+    case "cloudflare":
+      return "Cloudflare Mail";
+    case "smtp":
+      return "SMTP";
+    default:
+      return "Dev Outbox";
+  }
+}
+
 export default function EmailWorkspace({
   onNotify,
   onUnreadChange,
@@ -39,6 +53,7 @@ export default function EmailWorkspace({
   const [folder, setFolder] = useState<MailNavFolder>("inbox");
   const [search, setSearch] = useState("");
   const [messages, setMessages] = useState<OfficeEmailMessage[]>([]);
+  const [unreadInboxCount, setUnreadInboxCount] = useState(0);
   const [counts, setCounts] = useState({
     inbox: 0,
     sent: 0,
@@ -49,37 +64,44 @@ export default function EmailWorkspace({
   const [transport, setTransport] = useState<EmailTransportStatus | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [showCompose, setShowCompose] = useState(false);
 
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyBody, setReplyBody] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
 
-  const loadMailbox = useCallback(async () => {
-    try {
-      const qs = new URLSearchParams({ folder });
-      if (search.trim()) qs.set("q", search.trim());
-      const res = await fetch(`/api/emails?${qs.toString()}`, {
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const json = (await res.json()) as {
-        ok: boolean;
-        messages: OfficeEmailMessage[];
-        unreadInboxCount: number;
-        counts: typeof counts;
-        transport: EmailTransportStatus;
-      };
-      if (json.ok) {
-        setMessages(json.messages);
-        setCounts(json.counts);
-        setTransport(json.transport);
-        onUnreadChange?.(json.unreadInboxCount);
+  const loadMailbox = useCallback(
+    async (manualRefresh = false) => {
+      if (manualRefresh) setRefreshing(true);
+      try {
+        const qs = new URLSearchParams({ folder });
+        if (search.trim()) qs.set("q", search.trim());
+        const res = await fetch(`/api/emails?${qs.toString()}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok: boolean;
+          messages: OfficeEmailMessage[];
+          unreadInboxCount: number;
+          counts: typeof counts;
+          transport: EmailTransportStatus;
+        };
+        if (json.ok) {
+          setMessages(json.messages);
+          setCounts(json.counts);
+          setUnreadInboxCount(json.unreadInboxCount);
+          setTransport(json.transport);
+          onUnreadChange?.(json.unreadInboxCount);
+        }
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [folder, search, onUnreadChange]);
+    },
+    [folder, search, onUnreadChange]
+  );
 
   useEffect(() => {
     void loadMailbox();
@@ -178,7 +200,7 @@ export default function EmailWorkspace({
         onNotify(
           "ok",
           json.provider === "dev_outbox"
-            ? "Balasan dicatat di Terkirim (tambahkan RESEND_API_KEY / SMTP di .env.local untuk kirim ke inbox eksternal)."
+            ? "Balasan dicatat di Terkirim (mode dev_outbox)."
             : `Balasan terkirim ke ${replyToAddress}.`
         );
         await loadMailbox();
@@ -190,147 +212,146 @@ export default function EmailWorkspace({
     }
   };
 
-  const folderItems: {
+  const folderTabs: {
     id: MailNavFolder;
     label: string;
     icon: typeof Inbox;
     count: number;
+    unread?: number;
   }[] = [
-    { id: "inbox", label: "Kotak Masuk", icon: Inbox, count: counts.inbox },
+    {
+      id: "inbox",
+      label: "Kotak Masuk",
+      icon: Inbox,
+      count: counts.inbox,
+      unread: unreadInboxCount,
+    },
     { id: "sent", label: "Terkirim", icon: Send, count: counts.sent },
     { id: "starred", label: "Berbintang", icon: Star, count: counts.starred },
     { id: "archived", label: "Arsip", icon: Archive, count: counts.archived },
     { id: "trash", label: "Sampah", icon: Trash2, count: counts.trash },
   ];
 
+  const activeTabLabel =
+    folderTabs.find((t) => t.id === folder)?.label || "Kotak Masuk";
+
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-9.5rem)] lg:min-h-[580px]">
-        {/* LEFT RAIL: COMPOSE + FOLDERS + CONNECTION STATUS */}
-        <aside className="lg:col-span-3 flex flex-col justify-between gap-4">
-          <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-4 space-y-4 shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
+      {/* TOP SUBMENU TAB BAR + COMPACT ACTIONS */}
+      <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 px-4 py-3 shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        {/* Horizontal Submenu Tabs */}
+        <nav
+          aria-label="Submenu Folder Email"
+          className="flex items-center gap-1.5 overflow-x-auto pb-0.5 xl:pb-0"
+        >
+          {folderTabs.map((item) => {
+            const Icon = item.icon;
+            const active = folder === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setFolder(item.id);
+                  setSelectedId(null);
+                  setReplyOpen(false);
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
+                  active
+                    ? "bg-zinc-900 text-white"
+                    : "bg-[#F4F4F2] text-zinc-600 hover:bg-zinc-200/80 hover:text-zinc-900"
+                }`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 ${
+                    active ? "text-emerald-400" : "text-zinc-500"
+                  }`}
+                />
+                <span>{item.label}</span>
+                <span
+                  className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                    active
+                      ? "bg-zinc-800 text-emerald-400"
+                      : item.unread && item.unread > 0
+                        ? "bg-emerald-600 text-white"
+                        : "bg-white text-zinc-500 border border-zinc-200/80"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls: Domain Transport Pill + Refresh + Compose */}
+        <div className="flex flex-wrap items-center justify-between xl:justify-end gap-2.5 shrink-0">
+          <div
+            title={`Kirim: ${getProviderBadgeLabel(transport)} · Masuk: ${
+              transport?.inboundWebhookConfigured
+                ? "Cloudflare Worker Aktif"
+                : "Webhook Siap"
+            }`}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7F7F5] border border-zinc-200/80 text-[11px]"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                transport?.outboundConfigured
+                  ? "bg-emerald-500"
+                  : "bg-amber-500"
+              }`}
+            />
+            <span className="font-mono font-bold text-zinc-700">
+              {transport?.domain || "helvetecha.tech"}
+            </span>
+            <span className="text-zinc-300">·</span>
+            <span className="font-mono text-[10px] font-semibold uppercase text-emerald-700">
+              {getProviderBadgeLabel(transport)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadMailbox(true)}
+              aria-label="Muat ulang kotak email"
+              className="p-2.5 rounded-full bg-[#F4F4F2] hover:bg-zinc-200/80 text-zinc-600 transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`}
+              />
+            </button>
+
             <button
               type="button"
               onClick={() => setShowCompose(true)}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
             >
-              <PenSquare className="w-4 h-4" />
+              <PenSquare className="w-3.5 h-3.5" />
               <span>Tulis Email</span>
             </button>
-
-            <nav className="space-y-1">
-              {folderItems.map((item) => {
-                const Icon = item.icon;
-                const active = folder === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setFolder(item.id);
-                      setSelectedId(null);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                      active
-                        ? "bg-zinc-900 text-white"
-                        : "text-zinc-600 hover:bg-[#F4F4F2] hover:text-zinc-900"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon
-                        className={`w-4 h-4 ${
-                          active ? "text-emerald-400" : "text-zinc-400"
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] px-2 py-0.5 rounded-full ${
-                        active
-                          ? "bg-zinc-800 text-emerald-400"
-                          : "bg-[#F4F4F2] text-zinc-500"
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
           </div>
+        </div>
+      </div>
 
-          {/* Domain Mail Transport Status Card */}
-          <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-4 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400">
-                Mail Domain
-              </span>
-              <span className="font-mono text-[10px] font-bold text-emerald-700">
-                {transport?.domain || "helvetecha.tech"}
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#F7F7F5] border border-zinc-200/80 p-3 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-500">Kirim (Outbound)</span>
-                <span
-                  className={`font-mono text-[10px] font-bold uppercase ${
-                    transport?.outboundConfigured
-                      ? "text-emerald-700"
-                      : "text-amber-700"
-                  }`}
-                >
-                  {transport?.outboundConfigured
-                    ? transport.outboundProvider === "cloudflare"
-                      ? "Cloudflare Mail"
-                      : transport.outboundProvider
-                    : "Belum diset"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-500">Masuk (Cloudflare)</span>
-                <span
-                  className={`font-mono text-[10px] font-bold uppercase ${
-                    transport?.inboundWebhookConfigured
-                      ? "text-emerald-700"
-                      : "text-zinc-500"
-                  }`}
-                >
-                  {transport?.inboundWebhookConfigured ? "Worker Aktif" : "Siap Hook"}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-zinc-500 leading-relaxed">
-              Gateway:{" "}
-              <code className="font-mono text-[10px] text-zinc-700">
-                mail-gateway.helvetecha.tech
-              </code>
-            </p>
-          </div>
-        </aside>
-
-        {/* MIDDLE LIST: SEARCH + MESSAGES */}
-        <section className="lg:col-span-4 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
-          <div className="p-3.5 border-b border-zinc-100 flex items-center gap-2 shrink-0">
+      {/* MAIN 2-COLUMN WORKSPACE: MESSAGE LIST (LEFT) + READER & REPLY (RIGHT) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-13.5rem)] lg:min-h-[540px]">
+        {/* LEFT COLUMN: SEARCH + MESSAGE LIST */}
+        <section className="lg:col-span-5 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
+          <div className="p-3.5 border-b border-zinc-100 flex items-center gap-2.5 shrink-0">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari pengirim atau subjek..."
-                className="w-full pl-8 pr-3 py-2 rounded-full bg-[#F7F7F5] border border-zinc-200/80 text-xs text-zinc-900 focus:bg-white focus:border-emerald-600 focus:outline-none"
+                placeholder={`Cari di ${activeTabLabel.toLowerCase()}...`}
+                className="w-full pl-9 pr-3.5 py-2 rounded-full bg-[#F7F7F5] border border-zinc-200/80 text-xs text-zinc-900 focus:bg-white focus:border-emerald-600 focus:outline-none"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => void loadMailbox()}
-              aria-label="Muat ulang kotak email"
-              className="p-2 rounded-full bg-[#F7F7F5] hover:bg-zinc-200/80 text-zinc-600 cursor-pointer shrink-0"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
+            <span className="font-mono text-[10px] font-semibold text-zinc-400 shrink-0 pr-1">
+              {messages.length} pesan
+            </span>
           </div>
 
           <div className="flex-1 overflow-y-auto editorial-scroll divide-y divide-zinc-100">
@@ -343,7 +364,7 @@ export default function EmailWorkspace({
               <div className="py-16 px-6 text-center space-y-2">
                 <Mail className="w-8 h-8 text-zinc-300 mx-auto" />
                 <p className="text-xs font-semibold text-zinc-500">
-                  Belum ada pesan di folder ini.
+                  Belum ada pesan di {activeTabLabel}.
                 </p>
               </div>
             ) : (
@@ -381,12 +402,20 @@ export default function EmailWorkspace({
                         >
                           {displayCounterpart}
                         </p>
-                        <span className="font-mono text-[10px] text-zinc-400 shrink-0">
-                          {new Date(msg.createdAt).toLocaleDateString("id-ID", {
-                            day: "2-digit",
-                            month: "short",
-                          })}
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {msg.isStarred && (
+                            <Star className="w-3 h-3 text-amber-500 fill-current" />
+                          )}
+                          <span className="font-mono text-[10px] text-zinc-400">
+                            {new Date(msg.createdAt).toLocaleDateString(
+                              "id-ID",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                              }
+                            )}
+                          </span>
+                        </div>
                       </div>
                       <p
                         className={`text-xs truncate ${
@@ -408,26 +437,47 @@ export default function EmailWorkspace({
           </div>
         </section>
 
-        {/* RIGHT PANE: FULL MESSAGE VIEW & INLINE REPLY */}
-        <section className="lg:col-span-5 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
+        {/* RIGHT COLUMN: FULL MESSAGE VIEW & INLINE REPLY */}
+        <section className="lg:col-span-7 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
           {!activeMessage ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
               <MailOpen className="w-10 h-10 text-zinc-200" />
               <p className="text-sm font-semibold text-zinc-500">
-                Pilih pesan untuk membaca detailnya
+                Pilih pesan di sebelah kiri untuk membaca detailnya
               </p>
             </div>
           ) : (
             <>
-              <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between gap-2 shrink-0">
+              <div className="px-6 py-3.5 border-b border-zinc-100 flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setReplyOpen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Reply className="w-3.5 h-3.5" />
                     <span>Balas</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void patchMessage(activeMessage.id, {
+                        isRead: !activeMessage.isRead,
+                      })
+                    }
+                    title={
+                      activeMessage.isRead
+                        ? "Tandai belum dibaca"
+                        : "Tandai sudah dibaca"
+                    }
+                    aria-label="Ubah status baca"
+                    className="p-2 rounded-full bg-white border border-zinc-200 text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                  >
+                    {activeMessage.isRead ? (
+                      <Mail className="w-3.5 h-3.5" />
+                    ) : (
+                      <MailOpen className="w-3.5 h-3.5" />
+                    )}
                   </button>
                   <button
                     type="button"
@@ -570,7 +620,7 @@ export default function EmailWorkspace({
             onNotify(
               "ok",
               provider === "dev_outbox"
-                ? "Email dicatat di Terkirim (set RESEND_API_KEY / SMTP di .env.local untuk pengiriman nyata)."
+                ? "Email dicatat di Terkirim (mode dev_outbox)."
                 : "Email berhasil dikirim!"
             );
             setFolder("sent");

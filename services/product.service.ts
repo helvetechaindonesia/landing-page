@@ -274,7 +274,10 @@ export function buildProductSubdomainUrlFromHost(
     return `${protocol}//${slug}.localhost${portSuffix}`;
   }
 
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) {
+  if (
+    /^\d+\.\d+\.\d+\.\d+$/.test(hostname) ||
+    hostname.endsWith(".vercel.app")
+  ) {
     return `/p/${slug}`;
   }
 
@@ -306,7 +309,11 @@ export function buildMainSiteUrlFromHost(
     return `${protocol}//localhost${portSuffix}`;
   }
 
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname) || hostname === "localhost") {
+  if (
+    /^\d+\.\d+\.\d+\.\d+$/.test(hostname) ||
+    hostname === "localhost" ||
+    hostname.endsWith(".vercel.app")
+  ) {
     return "/";
   }
 

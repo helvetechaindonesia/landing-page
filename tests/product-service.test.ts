@@ -83,5 +83,13 @@ describe("product.service", () => {
       buildMainSiteUrlFromHost("https:", "office.helvetecha.com"),
       "https://helvetecha.com"
     );
+    assert.equal(
+      buildProductSubdomainUrlFromHost("safron", "https:", "landing-page-hlvt.vercel.app"),
+      "/p/safron"
+    );
+    assert.equal(
+      buildMainSiteUrlFromHost("https:", "landing-page-hlvt.vercel.app"),
+      "/"
+    );
   });
 });
