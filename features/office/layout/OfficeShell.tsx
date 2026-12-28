@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Monitor } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { supabaseBrowser } from "@/database/client";
 import { DB_TABLES } from "@/database/tables";
 import type { SiteCMSData } from "@/domain/types";
@@ -15,7 +15,6 @@ import PolicyWorkspace from "@/features/office/policy/PolicyWorkspace";
 import ProductLandingCMSWorkspace from "@/features/office/product-landing-cms/ProductLandingCMSWorkspace";
 import ProductsWorkspace from "@/features/office/products/ProductsWorkspace";
 import {
-  OFFICE_DESKTOP_ONLY_TABS,
   OFFICE_SIDEBAR_ITEMS,
   type OfficeTab,
 } from "@/features/office/shared/types";
@@ -23,7 +22,6 @@ import TeamWorkspace from "@/features/office/team/TeamWorkspace";
 import { buildMainSiteUrl } from "@/services/product.service";
 import { useSiteCMS } from "@/state/cms-context";
 import { useOfficeSession } from "@/state/use-office-session";
-import OfficeMobileDock from "./OfficeMobileDock";
 import OfficeOverview from "./OfficeOverview";
 import OfficeSidebar from "./OfficeSidebar";
 import OfficeTopbar from "./OfficeTopbar";
@@ -43,6 +41,7 @@ export default function OfficeShell() {
     undefined
   );
   const [unreadEmailCount, setUnreadEmailCount] = useState(0);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<{
     type: "ok" | "err";
     text: string;
@@ -129,6 +128,7 @@ export default function OfficeShell() {
     OFFICE_SIDEBAR_ITEMS.find((i) => i.id === activeTab) ||
     OFFICE_SIDEBAR_ITEMS[0];
 
+  // Live synced active profile for bottom-left sidebar card & welcome banner (Point 4)
   const activeProfile = {
     name: sessionInfo?.user?.fullName || cms.userProfile.name,
     role: sessionInfo?.user?.role || cms.userProfile.role,
@@ -141,11 +141,10 @@ export default function OfficeShell() {
 
   const isEdgeToEdgeTab =
     activeTab === "product-landing" || activeTab === "email";
-  const isDesktopOnlyTab = OFFICE_DESKTOP_ONLY_TABS.has(activeTab);
 
   return (
     <div className="min-h-dvh studio-canvas-bg text-zinc-900 flex">
-      {/* Single-Device Auto-Logout Warning Modal */}
+      {/* Single-Device Auto-Logout Warning Modal (Point 8) */}
       {kickedNotice && (
         <div
           role="alertdialog"
@@ -165,7 +164,7 @@ export default function OfficeShell() {
             <button
               type="button"
               onClick={() => redirectToLogin("session_replaced")}
-              className="w-full min-h-[46px] py-3 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
             >
               Ke Halaman Login Sekarang
             </button>
@@ -178,9 +177,11 @@ export default function OfficeShell() {
         activeProfile={activeProfile}
         activeTab={activeTab}
         unreadEmailCount={unreadEmailCount}
+        mobileNavOpen={mobileNavOpen}
         loggingOut={loggingOut}
         onOpenMainSite={handleOpenMainSite}
         onSelectTab={setActiveTab}
+        onCloseMobileNav={() => setMobileNavOpen(false)}
         onLogout={logout}
       />
 
@@ -188,20 +189,16 @@ export default function OfficeShell() {
         <OfficeTopbar
           title={currentNav.label}
           legalName={cms.brand.legalName}
-          wordmarkPrefix={cms.brand.wordmarkPrefix}
-          wordmarkAccent={cms.brand.wordmarkAccent}
-          activeUserName={activeProfile.name}
-          activeAvatarUrl={activeProfile.avatarUrl}
           saving={saving}
           loggingOut={loggingOut}
           onOpenMainSite={handleOpenMainSite}
-          onSelectProfile={() => setActiveTab("profile")}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
           onReset={handleReset}
           onLogout={logout}
         />
 
         {toast && (
-          <div className="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 left-4 sm:left-auto z-50">
+          <div className="fixed bottom-6 right-6 z-50">
             <div
               className={`flex items-center gap-2.5 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold shadow-xl ${
                 toast.type === "ok"
@@ -216,40 +213,10 @@ export default function OfficeShell() {
         )}
 
         <main
-          className={`flex-1 w-full max-w-[1560px] mx-auto px-4 sm:px-8 lg:px-10 ${
-            isEdgeToEdgeTab
-              ? "py-4 lg:py-6 pb-24 lg:pb-5"
-              : "py-5 sm:py-8 lg:py-9 pb-24 lg:pb-20"
+          className={`flex-1 w-full max-w-[1560px] mx-auto px-5 sm:px-8 lg:px-10 ${
+            isEdgeToEdgeTab ? "py-5 lg:py-6 pb-5" : "py-7 sm:py-9 pb-20"
           }`}
         >
-          {/* Desktop-Only CMS Guard for Mobile Viewports */}
-          {isDesktopOnlyTab && (
-            <div className="lg:hidden rounded-[1.75rem] bg-white border border-zinc-200/90 p-7 text-center space-y-4 shadow-xs my-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#F4F4F2] border border-zinc-200 text-emerald-700 flex items-center justify-center mx-auto">
-                <Monitor className="w-6 h-6" />
-              </div>
-              <div className="space-y-1.5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">
-                  Khusus Tampilan Desktop
-                </span>
-                <h2 className="text-lg font-bold text-zinc-900">
-                  Editor {currentNav.label}
-                </h2>
-                <p className="text-xs text-zinc-500 leading-relaxed max-w-xs mx-auto">
-                  Modul penyuntingan CMS ini dioptimalkan untuk layar desktop
-                  agar pengaturan layout dan media tetap presisi.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab("overview")}
-                className="min-h-[44px] px-6 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                Kembali ke Ringkasan
-              </button>
-            </div>
-          )}
-
           {activeTab === "overview" && (
             <OfficeOverview
               cms={cms}
@@ -266,26 +233,22 @@ export default function OfficeShell() {
           )}
 
           {activeTab === "hero" && (
-            <div className="hidden lg:block">
-              <HeroCMSWorkspace
-                key={cms.updatedAt}
-                cms={cms}
-                saving={saving}
-                onSave={handleSave}
-              />
-            </div>
+            <HeroCMSWorkspace
+              key={cms.updatedAt}
+              cms={cms}
+              saving={saving}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "product-landing" && (
-            <div className="hidden lg:block">
-              <ProductLandingCMSWorkspace
-                key={`${cms.updatedAt}-${focusedProductId || "all"}`}
-                cms={cms}
-                saving={saving}
-                initialProductId={focusedProductId}
-                onSave={handleSave}
-              />
-            </div>
+            <ProductLandingCMSWorkspace
+              key={`${cms.updatedAt}-${focusedProductId || "all"}`}
+              cms={cms}
+              saving={saving}
+              initialProductId={focusedProductId}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "products" && (
@@ -302,47 +265,39 @@ export default function OfficeShell() {
           )}
 
           {activeTab === "partnership" && (
-            <div className="hidden lg:block">
-              <PartnershipWorkspace
-                key={cms.updatedAt}
-                cms={cms}
-                saving={saving}
-                onSave={handleSave}
-              />
-            </div>
+            <PartnershipWorkspace
+              key={cms.updatedAt}
+              cms={cms}
+              saving={saving}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "documentation" && (
-            <div className="hidden lg:block">
-              <DocumentationWorkspace
-                key={cms.updatedAt}
-                cms={cms}
-                saving={saving}
-                onSave={handleSave}
-              />
-            </div>
+            <DocumentationWorkspace
+              key={cms.updatedAt}
+              cms={cms}
+              saving={saving}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "policy" && (
-            <div className="hidden lg:block">
-              <PolicyWorkspace
-                key={cms.updatedAt}
-                cms={cms}
-                saving={saving}
-                onSave={handleSave}
-              />
-            </div>
+            <PolicyWorkspace
+              key={cms.updatedAt}
+              cms={cms}
+              saving={saving}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "about" && (
-            <div className="hidden lg:block">
-              <AboutIdentityEditor
-                key={cms.updatedAt}
-                cms={cms}
-                saving={saving}
-                onSave={handleSave}
-              />
-            </div>
+            <AboutIdentityEditor
+              key={cms.updatedAt}
+              cms={cms}
+              saving={saving}
+              onSave={handleSave}
+            />
           )}
 
           {activeTab === "profile" && (
@@ -368,12 +323,6 @@ export default function OfficeShell() {
           )}
         </main>
       </div>
-
-      <OfficeMobileDock
-        activeTab={activeTab}
-        unreadEmailCount={unreadEmailCount}
-        onSelectTab={setActiveTab}
-      />
     </div>
   );
 }

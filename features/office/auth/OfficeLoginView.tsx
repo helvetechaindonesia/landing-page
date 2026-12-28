@@ -329,7 +329,7 @@ export default function OfficeLoginView({
   };
 
   return (
-    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex flex-col justify-between selection:bg-emerald-600 selection:text-white pwa-safe-top">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex flex-col justify-between selection:bg-emerald-600 selection:text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -881,7 +881,7 @@ export default function OfficeLoginView({
         </div>
       </main>
 
-      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pb-4 sm:pb-5 pwa-safe-bottom flex items-center justify-end text-right">
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pb-4 sm:pb-5 flex items-center justify-end text-right">
         <span className="text-[11px] text-zinc-500">
           © {new Date().getFullYear()} {cms.brand.legalName}. Seluruh hak cipta
           dilindungi.

@@ -15,8 +15,8 @@ export function ProductFooterSwitcher({
   onSelectProduct: (slug: string) => void;
 }) {
   return (
-    <footer className="border-t border-zinc-200/90 mt-10 pb-24 md:pb-0">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 py-7 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <footer className="border-t border-zinc-200/90 mt-10">
+      <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 mr-1">
             Product Line:
@@ -73,12 +73,12 @@ export default function ProductClosingSection({
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
+      <div className="flex flex-wrap items-center gap-3 shrink-0">
         <a
           href={waProductUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Pesan {product.title}</span>
@@ -87,7 +87,7 @@ export default function ProductClosingSection({
           href={emailProductUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
         >
           <Mail className="w-4 h-4" />
           <span>Kirim Email</span>

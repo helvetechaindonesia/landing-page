@@ -37,7 +37,7 @@ export default function ProductScenariosSection({
                 </h3>
               </div>
             </div>
-            <p className="lg:col-span-8 text-xs sm:text-sm text-zinc-600 leading-relaxed pl-0 sm:pl-8 lg:pl-0">
+            <p className="lg:col-span-8 text-xs sm:text-sm text-zinc-600 leading-relaxed pl-8 lg:pl-0">
               {sc.outcome}
             </p>
           </div>

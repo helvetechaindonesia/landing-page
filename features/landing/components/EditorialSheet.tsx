@@ -119,20 +119,20 @@ export default function EditorialSheet({
       role="dialog"
       aria-modal="true"
       aria-label={`Halaman ${displayTab}`}
-      className="fixed inset-0 z-50 bg-zinc-950/32 flex items-end justify-center pt-2 sm:pt-5"
+      className="fixed inset-0 z-50 bg-zinc-950/28 flex items-end justify-center pt-3 sm:pt-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) triggerAnimatedClose();
       }}
     >
       <div
         ref={panelRef}
-        className="will-change-transform relative w-full h-full bg-[#F7F7F5] rounded-t-[1.75rem] sm:rounded-t-[2.75rem] border-t border-x border-white/80 shadow-[0_-24px_80px_-16px_rgba(24,24,27,0.28)] flex flex-col overflow-hidden"
+        className="will-change-transform relative w-full h-full bg-[#F7F7F5] rounded-t-[2rem] sm:rounded-t-[2.75rem] border-t border-x border-white/80 shadow-[0_-24px_80px_-16px_rgba(24,24,27,0.28)] flex flex-col overflow-hidden"
       >
         <div className="shrink-0 bg-white/95 pt-2.5 pb-1 flex justify-center">
           <div className="w-11 h-1 rounded-full bg-zinc-300/80" />
         </div>
 
-        <header className="shrink-0 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 px-4 sm:px-8 lg:px-12 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        <header className="shrink-0 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() =>
@@ -183,7 +183,7 @@ export default function EditorialSheet({
           </button>
         </header>
 
-        <div className="md:hidden shrink-0 bg-white/92 backdrop-blur-md border-b border-zinc-200/80 px-3.5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="md:hidden shrink-0 bg-white/90 border-b border-zinc-200/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
           {NAV_ITEMS.map((item) => {
             const isActive = item.id === displayTab;
             return (
@@ -191,7 +191,7 @@ export default function EditorialSheet({
                 key={item.id}
                 type="button"
                 onClick={() => onSwitchTab(item.id)}
-                className={`px-3.5 py-2 min-h-[36px] rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
                     ? "bg-zinc-900 text-white"
                     : "bg-[#F2F2F0] text-zinc-600 border border-zinc-200/80"
@@ -207,7 +207,7 @@ export default function EditorialSheet({
           ref={scrollRef}
           className="flex-1 overflow-y-auto overflow-x-hidden editorial-scroll"
         >
-          <div className="max-w-[1380px] mx-auto px-4 sm:px-10 lg:px-12 py-6 sm:py-12 pb-16 pwa-safe-bottom">
+          <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12 py-8 sm:py-12 pb-16">
             {children}
 
             <footer className="mt-14 pt-6 border-t border-zinc-200/80 text-right">

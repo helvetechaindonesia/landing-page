@@ -37,7 +37,7 @@ export default function DocumentationSheet() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-full bg-white border border-zinc-200/90 shadow-xs max-w-full overflow-x-auto no-scrollbar">
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-full bg-white border border-zinc-200/90 shadow-xs w-fit">
           {(
             [
               { id: "semua", label: "Semua" },
@@ -51,7 +51,7 @@ export default function DocumentationSheet() {
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 filter === item.id
                   ? "bg-zinc-900 text-white"
                   : "text-zinc-600 hover:text-zinc-900"
@@ -127,14 +127,14 @@ export default function DocumentationSheet() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end sm:justify-start gap-2.5 pt-1 md:pt-0 shrink-0">
+                    <div className="flex items-center gap-3 pl-10 md:pl-0 shrink-0">
                       {doc.keyPoints.length > 0 && (
                         <button
                           type="button"
                           onClick={() =>
                             setExpandedId(isExpanded ? null : doc.id)
                           }
-                          className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-[#F4F4F2] sm:bg-transparent hover:bg-zinc-100 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer"
                         >
                           <span>{isExpanded ? "Tutup" : "Detail"}</span>
                           {isExpanded ? (
@@ -150,7 +150,7 @@ export default function DocumentationSheet() {
                         download
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Unduh</span>
@@ -220,13 +220,13 @@ export default function DocumentationSheet() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end sm:justify-start gap-3 pt-1 md:pt-0 shrink-0">
+                    <div className="flex items-center gap-3 pl-10 md:pl-0 shrink-0">
                       <a
                         href={downloadHref}
                         download
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Unduh</span>
