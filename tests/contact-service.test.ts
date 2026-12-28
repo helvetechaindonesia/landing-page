@@ -29,12 +29,12 @@ describe("contact.service", () => {
 
   it("builds valid Gmail web compose URLs", () => {
     const url = buildGmailUrl(
-      "support@helvetecha.com",
+      "support@helvetecha.tech",
       "Konsultasi Safron",
       "Halo Tim,\nMohon info."
     );
     assert.ok(url.startsWith("https://mail.google.com/mail/?view=cm&fs=1"));
-    assert.ok(url.includes("to=support%40helvetecha.com"));
+    assert.ok(url.includes("to=support%40helvetecha.tech"));
     assert.ok(url.includes("su=Konsultasi%20Safron"));
     assert.ok(url.includes("body=Halo%20Tim%2C%0AMohon%20info."));
   });

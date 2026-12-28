@@ -64,12 +64,12 @@ describe("product.service", () => {
       "http://safron.localhost:3000"
     );
     assert.equal(
-      buildProductSubdomainUrlFromHost("anise", "https:", "helvetecha.com"),
-      "https://anise.helvetecha.com"
+      buildProductSubdomainUrlFromHost("anise", "https:", "helvetecha.tech"),
+      "https://anise.helvetecha.tech"
     );
     assert.equal(
-      buildProductSubdomainUrlFromHost("clove", "https:", "safron.helvetecha.com"),
-      "https://clove.helvetecha.com"
+      buildProductSubdomainUrlFromHost("clove", "https:", "safron.helvetecha.tech"),
+      "https://clove.helvetecha.tech"
     );
     assert.equal(
       buildProductSubdomainUrlFromHost("safron", "http:", "127.0.0.1:3000"),
@@ -80,8 +80,8 @@ describe("product.service", () => {
       "http://localhost:3000"
     );
     assert.equal(
-      buildMainSiteUrlFromHost("https:", "office.helvetecha.com"),
-      "https://helvetecha.com"
+      buildMainSiteUrlFromHost("https:", "office.helvetecha.tech"),
+      "https://helvetecha.tech"
     );
     assert.equal(
       buildProductSubdomainUrlFromHost("safron", "https:", "landing-page-hlvt.vercel.app"),

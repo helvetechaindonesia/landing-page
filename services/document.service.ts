@@ -108,7 +108,7 @@ export function buildMinimalPdf(opts: {
 
   commands.push("0.88 0.88 0.89 rg 54 68 487 1 re f");
   pushText(
-    `(c) ${new Date().getFullYear()} ${opts.legalName}  |  helvetecha.com`,
+    `(c) ${new Date().getFullYear()} ${opts.legalName}  |  helvetecha.tech`,
     54,
     50,
     9,

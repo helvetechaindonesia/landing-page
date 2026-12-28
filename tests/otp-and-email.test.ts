@@ -21,10 +21,10 @@ describe("otp & email-transport services", () => {
   });
 
   it("produces deterministic SHA-256 OTP hashes isolated by email and purpose", () => {
-    const h1 = hashOtpCode("Angga@Helvetecha.com", "login_2fa", "123456");
-    const h2 = hashOtpCode("angga@helvetecha.com", "login_2fa", "123456");
-    const h3 = hashOtpCode("angga@helvetecha.com", "password_reset", "123456");
-    const h4 = hashOtpCode("angga@helvetecha.com", "login_2fa", "654321");
+    const h1 = hashOtpCode("Angga@Helvetecha.tech", "login_2fa", "123456");
+    const h2 = hashOtpCode("angga@helvetecha.tech", "login_2fa", "123456");
+    const h3 = hashOtpCode("angga@helvetecha.tech", "password_reset", "123456");
+    const h4 = hashOtpCode("angga@helvetecha.tech", "login_2fa", "654321");
 
     assert.equal(h1, h2);
     assert.notEqual(h1, h3);
@@ -33,7 +33,7 @@ describe("otp & email-transport services", () => {
   });
 
   it("masks email addresses for login OTP screens", () => {
-    assert.equal(maskEmailAddress("angga@helvetecha.com"), "an***a@helvetecha.com");
+    assert.equal(maskEmailAddress("angga@helvetecha.tech"), "an***a@helvetecha.tech");
     assert.equal(maskEmailAddress("ab@helvetecha.tech"), "a***@helvetecha.tech");
   });
 

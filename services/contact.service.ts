@@ -28,6 +28,6 @@ export function buildGmailUrl(
   subject: string,
   body: string
 ): string {
-  const target = (email || "support@helvetecha.com").trim();
+  const target = (email || "support@helvetecha.tech").trim();
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(target)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
