@@ -1,5 +1,5 @@
-import AboutUs from '@/components/legal/about';
+import { redirect } from "next/navigation";
 
-export default function InfoPage() {
-  return <AboutUs />;
+export default function LegacyInfoRedirect() {
+  redirect("/about");
 }

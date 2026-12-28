@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const OFFICE_REMEMBER_COOKIE = "hv_office_remember";
+const OFFICE_DEVICE_COOKIE = "hv_office_device_token";
 const SHORT_MAX_AGE = 60 * 60 * 24;
 const REMEMBER_MAX_AGE = 60 * 60 * 24 * 30;
 
@@ -12,13 +13,11 @@ function extractSubdomain(hostname: string): string | null {
     return null;
   }
 
-  // Local dev subdomains: e.g. office.localhost, safron.localhost, anise.localhost
   if (clean.endsWith(".localhost")) {
     const sub = clean.slice(0, -".localhost".length);
     return sub && !sub.includes(".") ? sub : null;
   }
 
-  // Production subdomains: e.g. office.helvetecha.com, safron.helvetecha.com
   const parts = clean.split(".");
   if (parts.length >= 3) {
     const sub = parts[0];
@@ -33,7 +32,6 @@ export async function proxy(request: NextRequest) {
   const subdomain = extractSubdomain(hostHeader);
   const { pathname } = request.nextUrl;
 
-  // Allow API routes & static assets directly without redirect/rewrite loops
   if (
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
@@ -44,9 +42,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 1. PRODUCT LANDING SUBDOMAINS (safron.localhost, anise.localhost, clove.localhost, kardamom.localhost, cinnamon.localhost, etc.)
+  // 1. Product landing subdomains
   if (subdomain && subdomain !== "office") {
-    // Allow legal pages and direct /p/* paths cleanly
     if (
       pathname.startsWith("/p/") ||
       pathname === "/privacy" ||
@@ -63,7 +60,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(rewriteUrl);
   }
 
-  // 2. OFFICE SUBDOMAIN & /office ROUTES (Protected by Supabase SSR Auth Cookies)
+  // 2. Office subdomain & /office routes (Protected by Supabase Auth + Single-Device Guard)
   const isOfficeSubdomain = subdomain === "office";
   const isOfficeRoute = isOfficeSubdomain || pathname.startsWith("/office");
   if (!isOfficeRoute) {
@@ -94,6 +91,7 @@ export async function proxy(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
   let isAuthenticated = false;
+  let sessionReplaced = false;
 
   if (supabaseUrl && supabaseAnonKey) {
     const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
@@ -125,7 +123,48 @@ export async function proxy(request: NextRequest) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    isAuthenticated = Boolean(user);
+
+    if (user) {
+      // Single-device validation: verify this browser's device token matches latest login
+      const deviceCookie = request.cookies.get(OFFICE_DEVICE_COOKIE)?.value || "";
+      const { data: activeDevice } = await supabase
+        .from("user_sessions")
+        .select("session_token")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (activeDevice && activeDevice.session_token !== deviceCookie) {
+        sessionReplaced = true;
+        isAuthenticated = false;
+        await supabase.auth.signOut({ scope: "local" });
+        refreshedCookies.push(
+          {
+            name: OFFICE_DEVICE_COOKIE,
+            value: "",
+            options: {
+              httpOnly: true,
+              sameSite: "lax",
+              secure: process.env.NODE_ENV === "production",
+              path: "/",
+              maxAge: 0,
+            },
+          },
+          {
+            name: OFFICE_REMEMBER_COOKIE,
+            value: "",
+            options: {
+              httpOnly: true,
+              sameSite: "lax",
+              secure: process.env.NODE_ENV === "production",
+              path: "/",
+              maxAge: 0,
+            },
+          }
+        );
+      } else {
+        isAuthenticated = true;
+      }
+    }
   }
 
   const applyRefreshedCookies = (res: NextResponse) => {
@@ -138,11 +177,16 @@ export async function proxy(request: NextRequest) {
   if (!isAuthenticated && !isLoginPage) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = isOfficeSubdomain ? "/login" : "/office/login";
-    const intended = isOfficeSubdomain ? pathname : internalPath;
-    if (intended && intended !== "/" && intended !== "/office") {
-      loginUrl.searchParams.set("next", intended);
-    } else {
+    if (sessionReplaced) {
+      loginUrl.searchParams.set("notice", "session_replaced");
       loginUrl.searchParams.delete("next");
+    } else {
+      const intended = isOfficeSubdomain ? pathname : internalPath;
+      if (intended && intended !== "/" && intended !== "/office") {
+        loginUrl.searchParams.set("next", intended);
+      } else {
+        loginUrl.searchParams.delete("next");
+      }
     }
     return applyRefreshedCookies(NextResponse.redirect(loginUrl));
   }
@@ -151,6 +195,7 @@ export async function proxy(request: NextRequest) {
     const homeUrl = request.nextUrl.clone();
     homeUrl.pathname = isOfficeSubdomain ? "/" : "/office";
     homeUrl.searchParams.delete("next");
+    homeUrl.searchParams.delete("notice");
     return applyRefreshedCookies(NextResponse.redirect(homeUrl));
   }
 

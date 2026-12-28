@@ -4,15 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { NAV_ITEMS, type SheetTab } from "@/lib/helvetecha-data";
-import { useSiteCMS } from "@/components/cms/CMSProvider";
-import ConsultMenu from "@/components/editorial/ConsultMenu";
-import EditorialSheet from "@/components/editorial/EditorialSheet";
-import ProductsSheet from "@/components/editorial/ProductsSheet";
-import OrderingSheet from "@/components/editorial/OrderingSheet";
-import PolicySheet from "@/components/editorial/PolicySheet";
-import DocumentationSheet from "@/components/editorial/DocumentationSheet";
-import AboutSheet from "@/components/editorial/AboutSheet";
+import { NAV_ITEMS } from "@/domain/defaults";
+import type { SheetTab } from "@/domain/types";
+import AboutSheet from "@/features/landing/components/AboutSheet";
+import ConsultMenu from "@/features/landing/components/ConsultMenu";
+import DocumentationSheet from "@/features/landing/components/DocumentationSheet";
+import EditorialSheet from "@/features/landing/components/EditorialSheet";
+import PartnershipSheet from "@/features/landing/components/PartnershipSheet";
+import PolicySheet from "@/features/landing/components/PolicySheet";
+import ProductsSheet from "@/features/landing/components/ProductsSheet";
+import { useSiteCMS } from "@/state/cms-context";
 
 export default function Home() {
   const { cms } = useSiteCMS();
@@ -80,13 +81,11 @@ export default function Home() {
       ref={pageRef}
       className="relative w-full min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col text-zinc-900 overflow-x-hidden"
     >
-      {/* Top Navbar Shell */}
       <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 shrink-0 relative z-30">
         <header
           data-reveal="header"
           className="ref-header h-16 lg:h-[4.5rem] grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-4"
         >
-          {/* Left: Logo (Clicking opens About Us) */}
           <div className="flex items-center justify-start">
             <button
               type="button"
@@ -99,7 +98,6 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Center: 4 Navigation Links */}
           <nav
             aria-label="Navigasi Utama"
             className="hidden md:flex items-center gap-1 lg:gap-2 px-2 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-zinc-900/[0.07] shadow-[0_4px_20px_-10px_rgba(24,24,27,0.12)]"
@@ -116,7 +114,6 @@ export default function Home() {
             ))}
           </nav>
 
-          {/* Right: Morphing Konsultasi Extend Menu + Mobile Menu Trigger */}
           <div className="flex items-center justify-end gap-2.5">
             <ConsultMenu />
 
@@ -135,7 +132,6 @@ export default function Home() {
           </div>
         </header>
 
-        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <nav
             aria-label="Navigasi Mobile"
@@ -155,9 +151,7 @@ export default function Home() {
         )}
       </div>
 
-      {/* Main Centered Editorial Stage — Copy + CTA locked in place; Larger Hero Photo layered cleanly underneath */}
       <section className="flex-1 flex flex-col items-center justify-start min-h-0 w-full text-center relative">
-        {/* High-Craft Editorial Typography + 2-Line Subtitle + Enlarged CTA */}
         <div className="ref-copy-block relative z-20 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
           <h1
             data-reveal="copy"
@@ -179,7 +173,6 @@ export default function Home() {
             </span>
           </h1>
 
-          {/* Strictly 2-line balanced subtitle on desktop */}
           <p
             data-reveal="copy"
             className="text-xs sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[740px] text-balance font-normal"
@@ -187,7 +180,6 @@ export default function Home() {
             {cms.hero.subtitle}
           </p>
 
-          {/* Enlarged & Elevated Lihat Produk CTA */}
           <div data-reveal="cta" className="mt-5 lg:mt-6">
             <button
               type="button"
@@ -200,7 +192,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Larger Static Transparent Hero Photo Anchored Flush to Bottom Edge */}
         <div
           data-reveal="photo"
           className="relative lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-auto flex items-end justify-center pointer-events-none"
@@ -219,14 +210,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Bottom-Right Copyright Stamp on Public Landing Page */}
       <footer className="relative lg:absolute lg:bottom-4 lg:right-8 xl:right-12 z-20 px-5 sm:px-8 lg:px-0 py-3 lg:py-0 text-right pointer-events-auto">
         <span className="text-[11px] text-zinc-500/90">
           © {new Date().getFullYear()} {cms.brand.legalName}.
         </span>
       </footer>
 
-      {/* GROUNDED BOTTOM-UP RISING SHEET OVERLAY */}
       <EditorialSheet
         activeTab={activeSheet}
         onSwitchTab={setActiveSheet}
@@ -235,7 +224,7 @@ export default function Home() {
         {activeSheet === "produk" && (
           <ProductsSheet onNavigateTab={setActiveSheet} />
         )}
-        {activeSheet === "partnership" && <OrderingSheet />}
+        {activeSheet === "partnership" && <PartnershipSheet />}
         {activeSheet === "kebijakan" && <PolicySheet />}
         {activeSheet === "dokumentasi" && <DocumentationSheet />}
         {activeSheet === "about" && <AboutSheet onNavigateTab={setActiveSheet} />}

@@ -1,5 +1,5 @@
-import PrivacyPolicy from '@/components/legal/legal';
+import { redirect } from "next/navigation";
 
-export default function PrivacyPage() {
-  return <PrivacyPolicy />;
+export default function LegacyInfoPrivacyRedirect() {
+  redirect("/privacy");
 }

@@ -1,5 +1,5 @@
-import TermsAndConditions from '@/components/legal/t-a-c';
+import { redirect } from "next/navigation";
 
-export default function TermsPage() {
-  return <TermsAndConditions />;
+export default function LegacyInfoTermsRedirect() {
+  redirect("/terms");
 }

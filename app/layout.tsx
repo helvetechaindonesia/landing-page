@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import ParallaxBackground from "@/components/hero/parallax-bg";
-import { CMSProvider } from "@/components/cms/CMSProvider";
+import ParallaxBackground from "@/features/landing/components/ParallaxBg";
+import { CMSProvider } from "@/state/cms-context";
 
 const inter = Inter({
   subsets: ["latin"],

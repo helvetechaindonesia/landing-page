@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -168,6 +168,61 @@ export type Database = {
         }
         Relationships: []
       }
+      office_emails: {
+        Row: {
+          body_html: string
+          body_text: string
+          created_at: string
+          folder: string
+          from_email: string
+          from_name: string
+          id: string
+          in_reply_to: string | null
+          is_read: boolean
+          is_starred: boolean
+          message_id: string | null
+          sent_by: string | null
+          source: string
+          subject: string
+          to_email: string
+        }
+        ComputedFields: never
+        Insert: {
+          body_html?: string
+          body_text?: string
+          created_at?: string
+          folder?: string
+          from_email: string
+          from_name?: string
+          id: string
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          message_id?: string | null
+          sent_by?: string | null
+          source?: string
+          subject: string
+          to_email: string
+        }
+        Update: {
+          body_html?: string
+          body_text?: string
+          created_at?: string
+          folder?: string
+          from_email?: string
+          from_name?: string
+          id?: string
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          message_id?: string | null
+          sent_by?: string | null
+          source?: string
+          subject?: string
+          to_email?: string
+        }
+        Relationships: []
+      }
       partners: {
         Row: {
           code: string
@@ -334,34 +389,120 @@ export type Database = {
       team_members: {
         Row: {
           access: string
+          auth_user_id: string | null
+          avatar_url: string
+          bio: string
+          department: string
           email: string
+          email_alerts: boolean
+          email_verified: boolean
           id: string
           name: string
+          phone: string
           role: string
           sort_order: number
           status: string
+          two_factor_enabled: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           access: string
+          auth_user_id?: string | null
+          avatar_url?: string
+          bio?: string
+          department?: string
           email: string
+          email_alerts?: boolean
+          email_verified?: boolean
           id: string
           name: string
+          phone?: string
           role: string
           sort_order?: number
           status: string
+          two_factor_enabled?: boolean
           updated_at?: string
         }
         Update: {
           access?: string
+          auth_user_id?: string | null
+          avatar_url?: string
+          bio?: string
+          department?: string
           email?: string
+          email_alerts?: boolean
+          email_verified?: boolean
           id?: string
           name?: string
+          phone?: string
           role?: string
           sort_order?: number
           status?: string
+          two_factor_enabled?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_sessions: {
+        Row: {
+          device_label: string
+          last_seen_at: string
+          logged_in_at: string
+          session_token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_label?: string
+          last_seen_at?: string
+          logged_in_at?: string
+          session_token: string
+          user_id: string
+        }
+        Update: {
+          device_label?: string
+          last_seen_at?: string
+          logged_in_at?: string
+          session_token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      verification_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          payload: NonNullable<Json>
+          purpose: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id: string
+          payload?: NonNullable<Json>
+          purpose: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          purpose?: string
         }
         Relationships: []
       }
@@ -407,7 +548,61 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_verification_code: {
+        Args: {
+          p_code_hash: string
+          p_email: string
+          p_expires_at: string
+          p_id: string
+          p_payload: Json
+          p_purpose: string
+        }
+        Returns: undefined
+      }
+      get_account_login_meta: {
+        Args: { p_email: string }
+        Returns: {
+          access: string
+          auth_user_id: string
+          avatar_url: string
+          name: string
+          role: string
+          status: string
+          team_id: string
+          two_factor_enabled: boolean
+        }[]
+      }
+      record_system_email: {
+        Args: {
+          p_body_html: string
+          p_body_text: string
+          p_folder: string
+          p_from_email: string
+          p_from_name: string
+          p_id: string
+          p_in_reply_to?: string
+          p_message_id?: string
+          p_sent_by?: string
+          p_source: string
+          p_subject: string
+          p_to_email: string
+        }
+        Returns: undefined
+      }
+      verify_verification_code: {
+        Args: {
+          p_code_hash: string
+          p_consume?: boolean
+          p_email: string
+          p_id: string
+          p_purpose: string
+        }
+        Returns: {
+          payload: Json
+          reason: string
+          valid: boolean
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
@@ -540,3 +735,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

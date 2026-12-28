@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { readSiteCMSFromSupabase } from "@/lib/cms-supabase";
-import ProductLineLanding from "@/components/product-landing/ProductLineLanding";
+import ProductLineLanding from "@/features/product-landing/components/ProductLineLanding";
+import { getCatalogProductBySlug } from "@/services/cms.service";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -8,14 +8,11 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const cms = await readSiteCMSFromSupabase();
-  const product = cms.products.find(
-    (p) => p.id.toLowerCase() === slug.toLowerCase()
-  );
+  const product = await getCatalogProductBySlug(slug);
 
   if (!product) {
     return {
-      title: `Product Line | Helvetecha`,
+      title: "Product Line | Helvetecha",
     };
   }
 

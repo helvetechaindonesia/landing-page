@@ -1,24 +1,21 @@
 import { NextResponse } from "next/server";
-import { DEFAULT_CMS_DATA } from "@/lib/cms-defaults";
 import {
-  readSiteCMSFromSupabase,
-  writeSiteCMSToSupabase,
-} from "@/lib/cms-supabase";
-import {
-  createSupabaseServerClient,
-  getAuthenticatedOfficeUser,
-} from "@/lib/supabase-auth";
-import type { SiteCMSData } from "@/lib/cms-types";
+  createCookieServerClient,
+  getAuthenticatedOfficeClient,
+} from "@/database/server";
+import { DEFAULT_CMS_DATA } from "@/domain/defaults";
+import type { SiteCMSData } from "@/domain/types";
+import { readSiteCMS, writeSiteCMS } from "@/services/cms.service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { supabase } = await createSupabaseServerClient();
+    const { supabase } = await createCookieServerClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const data = await readSiteCMSFromSupabase(supabase, Boolean(user));
+    const data = await readSiteCMS(supabase, Boolean(user));
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },
     });
@@ -32,7 +29,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const { supabase, user } = await getAuthenticatedOfficeUser();
+    const { supabase, user } = await getAuthenticatedOfficeClient();
     if (!user) {
       return NextResponse.json(
         {
@@ -48,11 +45,7 @@ export async function POST(request: Request) {
       reset?: boolean;
     };
 
-    const saved = await writeSiteCMSToSupabase(
-      body,
-      Boolean(body.reset),
-      supabase
-    );
+    const saved = await writeSiteCMS(body, Boolean(body.reset), supabase);
     return NextResponse.json({ ok: true, data: saved });
   } catch (err) {
     return NextResponse.json(

@@ -1,10 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  OFFICE_REMEMBER_COOKIE,
-  OFFICE_SESSION_REMEMBER_MAX_AGE,
-  OFFICE_SESSION_SHORT_MAX_AGE,
-  createSupabaseServerClient,
-} from "@/lib/supabase-auth";
+import { loginOfficeUser } from "@/services/auth.service";
 
 export async function POST(request: Request) {
   try {
@@ -14,94 +9,32 @@ export async function POST(request: Request) {
       rememberMe?: boolean;
     };
 
-    const email = (body.email || "").trim().toLowerCase();
-    const password = body.password || "";
-    const rememberMe = Boolean(body.rememberMe);
+    const userAgent = request.headers.get("user-agent");
+    const result = await loginOfficeUser(body, userAgent);
 
-    if (!email || !password) {
+    if (!result.ok) {
       return NextResponse.json(
-        { ok: false, error: "Email dan kata sandi wajib diisi." },
-        { status: 400 }
+        { ok: false, error: result.error },
+        { status: result.status }
       );
     }
 
-    const { supabase, cookieStore } = await createSupabaseServerClient({
-      rememberMe,
-    });
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error || !data.user || !data.session) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: "Email atau kata sandi tidak sesuai. Silakan periksa kembali.",
-        },
-        { status: 401 }
-      );
-    }
-
-    const maxAge = rememberMe
-      ? OFFICE_SESSION_REMEMBER_MAX_AGE
-      : OFFICE_SESSION_SHORT_MAX_AGE;
-
-    cookieStore.set(OFFICE_REMEMBER_COOKIE, rememberMe ? "1" : "0", {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge,
-    });
-
-    // Record login audit entry (best-effort)
-    const now = new Date();
-    const tsLabel =
-      now.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }) +
-      " · " +
-      now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
+    if (result.requires2FA) {
+      return NextResponse.json({
+        ok: true,
+        requires2FA: true,
+        challengeId: result.challengeId,
+        maskedEmail: result.maskedEmail,
+        deliveryMode: result.deliveryMode,
+        ...(result.devCode ? { devCode: result.devCode } : {}),
       });
-
-    const actorName =
-      (data.user.user_metadata?.full_name as string | undefined) ||
-      data.user.email ||
-      "Admin Helvetecha";
-
-    await supabase.from("activity_logs").insert({
-      id: `act-login-${Date.now()}`,
-      timestamp_label: tsLabel,
-      actor: actorName,
-      module: "Keamanan & Sesi",
-      summary: rememberMe
-        ? `Masuk ke Helvetecha Office (Ingat Saya · 30 hari · ${email})`
-        : `Masuk ke Helvetecha Office (Sesi otomatis · ${email})`,
-      created_at: now.toISOString(),
-    });
+    }
 
     return NextResponse.json({
       ok: true,
-      user: {
-        id: data.user.id,
-        email: data.user.email,
-        fullName: actorName,
-        role:
-          (data.user.user_metadata?.role as string | undefined) ||
-          "Administrator",
-      },
-      session: {
-        expiresAt: data.session.expires_at
-          ? new Date(data.session.expires_at * 1000).toISOString()
-          : null,
-        rememberMe,
-      },
+      requires2FA: false,
+      user: result.user,
+      session: result.session,
     });
   } catch (err) {
     return NextResponse.json(
