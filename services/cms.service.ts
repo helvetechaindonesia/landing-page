@@ -45,6 +45,7 @@ import {
   syncActivityLogs,
   syncTeamMembers,
 } from "@/repositories/team.repository";
+import { syncProductSubdomainsWithVercel } from "./vercel-domain.service";
 
 export async function readSiteCMS(
   client?: SupabaseClient | null,
@@ -109,6 +110,15 @@ export async function writeSiteCMS(
   }
 
   const current = reset ? DEFAULT_CMS_DATA : await readSiteCMS(supabase, true);
+  const previousProductIds = reset
+    ? (await listProducts(supabase)).map((p) => p.id)
+    : current.products.map((p) => p.id);
+  const nextProductsForSync =
+    reset || patch.products
+      ? reset
+        ? DEFAULT_CMS_DATA.products
+        : patch.products || []
+      : null;
 
   const nextBrand: BrandIdentityCMS = reset
     ? DEFAULT_CMS_DATA.brand
@@ -202,6 +212,14 @@ export async function writeSiteCMS(
   }
 
   await Promise.all(tasks);
+
+  // Sync added/removed product subdomains with Vercel Domains for automatic HTTPS SSL
+  if (nextProductsForSync) {
+    await syncProductSubdomainsWithVercel(
+      previousProductIds,
+      nextProductsForSync.map((p) => p.id)
+    );
+  }
 
   // Upsert site_settings last so Realtime subscribers get a single atomic wakeup
   await upsertSiteSettings(supabase, {

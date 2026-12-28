@@ -26,6 +26,9 @@ export default function ProductsWorkspace({
     setProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...patch } : p))
     );
+    if (patch.id && patch.id !== id && selectedId === id) {
+      setSelectedId(patch.id);
+    }
   };
 
   const addProduct = () => {

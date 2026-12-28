@@ -125,7 +125,7 @@ export default function ProductCatalogEditor({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <FieldLabel label="Nama Product Line" />
                 <input
@@ -135,6 +135,29 @@ export default function ProductCatalogEditor({
                     onUpdateProduct(activeProduct.id, { title: e.target.value })
                   }
                   className={inputClass}
+                />
+              </div>
+              <div>
+                <FieldLabel
+                  label="Slug Subdomain"
+                  hint={`${activeProduct.id}.helvetecha.tech`}
+                />
+                <input
+                  type="text"
+                  value={activeProduct.id}
+                  onChange={(e) => {
+                    const nextSlug = e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9-]/g, "");
+                    if (!nextSlug) return;
+                    const isTaken = products.some(
+                      (p) => p.id === nextSlug && p.id !== activeProduct.id
+                    );
+                    if (isTaken) return;
+                    onUpdateProduct(activeProduct.id, { id: nextSlug });
+                  }}
+                  placeholder="mis. safron"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
               <div>
