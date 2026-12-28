@@ -44,7 +44,43 @@ export default function PartnershipSheet() {
           </p>
         </div>
 
-        <div className="w-full overflow-x-auto pb-2">
+        {/* Mobile Compact Stepper (No horizontal scrollbar overflow) */}
+        <div className="md:hidden grid grid-cols-5 gap-1.5">
+          {steps.map((flow, idx) => {
+            const isActive = idx === activeStepIdx;
+            const isPast = idx < activeStepIdx;
+            return (
+              <button
+                key={flow.step}
+                type="button"
+                onClick={() => setActiveStepIdx(idx)}
+                className="flex flex-col items-center gap-1.5 py-1 cursor-pointer focus:outline-none"
+              >
+                <span
+                  className={`w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-all border ${
+                    isActive
+                      ? "bg-emerald-600 border-emerald-600 text-white shadow-[0_8px_20px_-6px_rgba(5,150,105,0.55)]"
+                      : isPast
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+                        : "bg-white border-zinc-300 text-zinc-700"
+                  }`}
+                >
+                  {flow.step}
+                </span>
+                <span
+                  className={`text-[10px] font-semibold text-center leading-tight line-clamp-2 ${
+                    isActive ? "text-zinc-900" : "text-zinc-500"
+                  }`}
+                >
+                  {flow.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop & Tablet Full Connected Stepper */}
+        <div className="hidden md:block w-full overflow-x-auto pb-2">
           <div className="min-w-[640px] max-w-4xl mx-auto flex items-start justify-between px-2">
             {steps.map((flow, idx) => {
               const isActive = idx === activeStepIdx;
@@ -176,8 +212,8 @@ export default function PartnershipSheet() {
         </div>
 
         <div
-          className="relative w-full h-60 flex items-center justify-center overflow-hidden select-none"
-          style={{ minHeight: "230px" }}
+          className="partner-carousel-stage relative w-full h-56 sm:h-60 flex items-center justify-center overflow-hidden select-none"
+          style={{ minHeight: "220px" }}
         >
           {partnerOffsets.map((offset) => {
             const slot = partnerStep + offset;
@@ -185,9 +221,8 @@ export default function PartnershipSheet() {
             const partner = partners[idx];
             const abs = Math.abs(offset);
 
-            const translateX = offset * 175;
-            const scale = abs === 0 ? 1 : abs === 1 ? 0.8 : 0.62;
-            const opacity = abs === 0 ? 1 : abs === 1 ? 0.58 : 0.22;
+            const scale = abs === 0 ? 1 : abs === 1 ? 0.78 : 0.58;
+            const opacity = abs === 0 ? 1 : abs === 1 ? 0.55 : 0.18;
             const zIndex = 30 - abs * 10;
 
             return (
@@ -198,20 +233,20 @@ export default function PartnershipSheet() {
                 aria-label={`Lihat mitra ${partner.name}`}
                 className="will-change-transform absolute flex flex-col items-center gap-3 cursor-pointer focus:outline-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  transform: `translate3d(${translateX}px, 0, 0) scale(${scale})`,
+                  transform: `translate3d(calc(var(--partner-step-x) * ${offset}), 0, 0) scale(${scale})`,
                   opacity,
                   zIndex,
                 }}
               >
                 <div
-                  className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white flex flex-col items-center justify-center transition-colors duration-300 ${
+                  className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-white flex flex-col items-center justify-center transition-colors duration-300 ${
                     abs === 0
                       ? "border-2 border-emerald-600 shadow-[0_20px_44px_-16px_rgba(5,150,105,0.28)]"
                       : "border border-zinc-200 shadow-sm"
                   }`}
                 >
                   <span
-                    className={`text-3xl sm:text-4xl font-black tracking-tight ${
+                    className={`text-2xl sm:text-4xl font-black tracking-tight ${
                       abs === 0 ? "text-emerald-700" : "text-zinc-700"
                     }`}
                   >
@@ -220,10 +255,10 @@ export default function PartnershipSheet() {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-sm font-bold text-zinc-900 whitespace-nowrap">
+                  <p className="text-xs sm:text-sm font-bold text-zinc-900 whitespace-nowrap">
                     {partner.name}
                   </p>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 whitespace-nowrap">
+                  <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 whitespace-nowrap">
                     {partner.sector}
                   </p>
                 </div>
@@ -244,12 +279,12 @@ export default function PartnershipSheet() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full md:w-auto">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>Jadilah Partner</span>
@@ -260,7 +295,7 @@ export default function PartnershipSheet() {
             href={emailUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <Mail className="w-4 h-4 shrink-0" />
             <span>Kirim Email</span>

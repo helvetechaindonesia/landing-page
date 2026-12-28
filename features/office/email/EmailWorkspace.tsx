@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive,
+  ArrowLeft,
   Inbox,
   Loader2,
   Mail,
@@ -63,6 +64,7 @@ export default function EmailWorkspace({
   });
   const [transport, setTransport] = useState<EmailTransportStatus | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<"list" | "reader">("list");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showCompose, setShowCompose] = useState(false);
@@ -145,6 +147,7 @@ export default function EmailWorkspace({
 
   const handleSelectMessage = async (msg: OfficeEmailMessage) => {
     setSelectedId(msg.id);
+    setMobileView("reader");
     setReplyOpen(false);
     setReplyBody("");
     if (!msg.isRead) {
@@ -155,6 +158,7 @@ export default function EmailWorkspace({
   const handleDeleteMessage = async (msg: OfficeEmailMessage) => {
     if (msg.folder !== "trash") {
       await patchMessage(msg.id, { folder: "trash" });
+      setMobileView("list");
       onNotify("ok", "Pesan dipindahkan ke Sampah.");
       return;
     }
@@ -162,6 +166,7 @@ export default function EmailWorkspace({
       method: "DELETE",
     });
     setSelectedId(null);
+    setMobileView("list");
     onNotify("ok", "Pesan dihapus permanen.");
     await loadMailbox();
   };
@@ -242,7 +247,7 @@ export default function EmailWorkspace({
         {/* Horizontal Submenu Tabs */}
         <nav
           aria-label="Submenu Folder Email"
-          className="flex items-center gap-1.5 overflow-x-auto pb-0.5 xl:pb-0"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 xl:pb-0"
         >
           {folderTabs.map((item) => {
             const Icon = item.icon;
@@ -254,6 +259,7 @@ export default function EmailWorkspace({
                 onClick={() => {
                   setFolder(item.id);
                   setSelectedId(null);
+                  setMobileView("list");
                   setReplyOpen(false);
                 }}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
@@ -335,9 +341,14 @@ export default function EmailWorkspace({
       </div>
 
       {/* MAIN 2-COLUMN WORKSPACE: MESSAGE LIST (LEFT) + READER & REPLY (RIGHT) */}
+      {/* Mobile PWA Master-Detail: Shows list OR full-screen reader with Back button */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-13.5rem)] lg:min-h-[540px]">
         {/* LEFT COLUMN: SEARCH + MESSAGE LIST */}
-        <section className="lg:col-span-5 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
+        <section
+          className={`${
+            mobileView === "reader" ? "hidden lg:flex" : "flex"
+          } lg:col-span-5 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)] min-h-[420px] lg:min-h-0`}
+        >
           <div className="p-3.5 border-b border-zinc-100 flex items-center gap-2.5 shrink-0">
             <div className="relative flex-1">
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -438,7 +449,11 @@ export default function EmailWorkspace({
         </section>
 
         {/* RIGHT COLUMN: FULL MESSAGE VIEW & INLINE REPLY */}
-        <section className="lg:col-span-7 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)]">
+        <section
+          className={`${
+            mobileView === "list" ? "hidden lg:flex" : "flex"
+          } lg:col-span-7 rounded-[1.5rem] bg-white border border-zinc-200/90 overflow-hidden flex-col shadow-[0_8px_24px_-16px_rgba(24,24,27,0.06)] min-h-[460px] lg:min-h-0`}
+        >
           {!activeMessage ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
               <MailOpen className="w-10 h-10 text-zinc-200" />
@@ -448,8 +463,17 @@ export default function EmailWorkspace({
             </div>
           ) : (
             <>
-              <div className="px-6 py-3.5 border-b border-zinc-100 flex items-center justify-between gap-2 shrink-0">
+              <div className="px-4 sm:px-6 py-3.5 border-b border-zinc-100 flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileView("list")}
+                    aria-label="Kembali ke daftar pesan"
+                    className="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F4F4F2] text-zinc-700 text-xs font-semibold cursor-pointer mr-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Daftar</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setReplyOpen((v) => !v)}

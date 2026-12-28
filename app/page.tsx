@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { NAV_ITEMS } from "@/domain/defaults";
 import type { SheetTab } from "@/domain/types";
 import AboutSheet from "@/features/landing/components/AboutSheet";
 import ConsultMenu from "@/features/landing/components/ConsultMenu";
 import DocumentationSheet from "@/features/landing/components/DocumentationSheet";
 import EditorialSheet from "@/features/landing/components/EditorialSheet";
+import MobileAppDock from "@/features/landing/components/MobileAppDock";
 import PartnershipSheet from "@/features/landing/components/PartnershipSheet";
 import PolicySheet from "@/features/landing/components/PolicySheet";
 import ProductsSheet from "@/features/landing/components/ProductsSheet";
@@ -18,7 +19,6 @@ import { useSiteCMS } from "@/state/cms-context";
 export default function Home() {
   const { cms } = useSiteCMS();
   const [activeSheet, setActiveSheet] = useState<SheetTab | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -71,20 +71,19 @@ export default function Home() {
     return () => ctx.revert();
   }, []);
 
-  const openTab = (tab: SheetTab) => {
-    setMobileMenuOpen(false);
+  const openTab = (tab: SheetTab | null) => {
     setActiveSheet(tab);
   };
 
   return (
     <main
       ref={pageRef}
-      className="relative w-full min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col text-zinc-900 overflow-x-hidden"
+      className="relative w-full min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col text-zinc-900 overflow-x-hidden pwa-safe-top"
     >
-      <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 shrink-0 relative z-30">
+      <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 shrink-0 relative z-30">
         <header
           data-reveal="header"
-          className="ref-header h-16 lg:h-[4.5rem] grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-4"
+          className="ref-header h-14 sm:h-16 lg:h-[4.5rem] grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4"
         >
           <div className="flex items-center justify-start">
             <button
@@ -114,56 +113,25 @@ export default function Home() {
             ))}
           </nav>
 
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex items-center justify-end gap-2">
             <ConsultMenu />
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle Menu"
-              className="md:hidden p-2 rounded-full bg-white/80 border border-zinc-300/80 text-zinc-800 cursor-pointer"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Menu className="w-4 h-4" />
-              )}
-            </button>
           </div>
         </header>
-
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Navigasi Mobile"
-            className="md:hidden mb-3 p-3 rounded-2xl bg-white/95 backdrop-blur-md border border-zinc-200/90 shadow-lg flex flex-col gap-1"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => openTab(item.id)}
-                className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-800 hover:bg-emerald-50 hover:text-emerald-800 transition-colors cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        )}
       </div>
 
-      <section className="flex-1 flex flex-col items-center justify-start min-h-0 w-full text-center relative">
-        <div className="ref-copy-block relative z-20 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
+      <section className="flex-1 flex flex-col items-center justify-start min-h-0 w-full text-center relative pb-20 md:pb-0">
+        <div className="ref-copy-block relative z-20 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-6 sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
           <h1
             data-reveal="copy"
             className="flex flex-col items-center text-zinc-900 mb-3 lg:mb-3.5"
           >
-            <span className="text-[clamp(1.05rem,min(1.85vw,2.55vh),1.7rem)] font-light tracking-[-0.015em] text-zinc-500 leading-snug">
+            <span className="text-[clamp(0.95rem,min(1.85vw,2.55vh),1.7rem)] font-light tracking-[-0.015em] text-zinc-500 leading-snug">
               {cms.hero.headlineSetupPrefix}{" "}
               <span className="font-medium text-zinc-800">
                 {cms.hero.headlineSetupHighlight}
               </span>
             </span>
-            <span className="mt-1 text-[clamp(2.35rem,min(4.5vw,6.4vh),4.55rem)] leading-[1.02] tracking-[-0.04em]">
+            <span className="mt-1 text-[clamp(2.15rem,min(4.5vw,6.4vh),4.55rem)] leading-[1.03] tracking-[-0.04em]">
               <span className="font-bold text-zinc-900">
                 {cms.hero.headlineActionPrefix}{" "}
               </span>
@@ -175,16 +143,16 @@ export default function Home() {
 
           <p
             data-reveal="copy"
-            className="text-xs sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[740px] text-balance font-normal"
+            className="text-[13px] sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[740px] text-balance font-normal"
           >
             {cms.hero.subtitle}
           </p>
 
-          <div data-reveal="cta" className="mt-5 lg:mt-6">
+          <div data-reveal="cta" className="mt-5 lg:mt-6 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => openTab("produk")}
-              className="group inline-flex items-center gap-2.5 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-semibold tracking-wide transition-all duration-300 shadow-[0_16px_36px_-14px_rgba(24,24,27,0.55)] hover:shadow-[0_18px_38px_-12px_rgba(5,150,105,0.48)] hover:-translate-y-0.5 cursor-pointer"
+              className="group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-semibold tracking-wide transition-all duration-300 shadow-[0_16px_36px_-14px_rgba(24,24,27,0.55)] hover:shadow-[0_18px_38px_-12px_rgba(5,150,105,0.48)] hover:-translate-y-0.5 cursor-pointer"
             >
               <span>{cms.hero.ctaLabel}</span>
               <ArrowUpRight className="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -196,25 +164,27 @@ export default function Home() {
           data-reveal="photo"
           className="relative lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-auto flex items-end justify-center pointer-events-none"
         >
-          <div className="relative w-[104vw] sm:w-[92vw] lg:w-[min(78vw,1100px)] h-[300px] sm:h-[380px] lg:h-[58vh] lg:max-h-[600px] flex items-end justify-center -mb-1">
+          <div className="relative w-[108vw] sm:w-[92vw] lg:w-[min(78vw,1100px)] h-[260px] sm:h-[380px] lg:h-[58vh] lg:max-h-[600px] flex items-end justify-center -mb-1">
             <Image
               src={cms.hero.heroImage}
               alt="Perancangan sistem digital khusus dengan presisi tinggi oleh Helvetecha"
               fill
               priority
               unoptimized={cms.hero.heroImage.startsWith("/uploads/")}
-              sizes="(max-width: 768px) 104vw, (max-width: 1440px) 80vw, 1100px"
+              sizes="(max-width: 768px) 108vw, (max-width: 1440px) 80vw, 1100px"
               className="object-contain object-bottom select-none pointer-events-none"
             />
           </div>
         </div>
       </section>
 
-      <footer className="relative lg:absolute lg:bottom-4 lg:right-8 xl:right-12 z-20 px-5 sm:px-8 lg:px-0 py-3 lg:py-0 text-right pointer-events-auto">
+      <footer className="hidden md:block relative lg:absolute lg:bottom-4 lg:right-8 xl:right-12 z-20 px-5 sm:px-8 lg:px-0 py-3 lg:py-0 text-right pointer-events-auto">
         <span className="text-[11px] text-zinc-500/90">
           © {new Date().getFullYear()} {cms.brand.legalName}.
         </span>
       </footer>
+
+      <MobileAppDock activeTab={activeSheet} onSelectTab={openTab} />
 
       <EditorialSheet
         activeTab={activeSheet}

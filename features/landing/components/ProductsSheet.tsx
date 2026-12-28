@@ -66,10 +66,34 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
   const visibleOffsets = [-1, 0, 1, 2, 3, 4];
 
   return (
-    <div className="space-y-16 sm:space-y-20">
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-center min-h-[620px]">
-        <div className="lg:col-span-8 flex flex-col items-start text-left space-y-5 lg:pr-4">
-          <div className="w-full max-w-[740px] flex items-center gap-3 sm:gap-4">
+    <div className="space-y-12 sm:space-y-20">
+      {/* Mobile Quick Product Line Switcher Pills */}
+      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+        {products.map((p, idx) => {
+          const isCurrent = idx === activeIndex;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setStep(idx);
+                setIsPlaying(true);
+              }}
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                isCurrent
+                  ? "bg-emerald-600 text-white"
+                  : "bg-white border border-zinc-200 text-zinc-600"
+              }`}
+            >
+              {p.title}
+            </button>
+          );
+        })}
+      </div>
+
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-center lg:min-h-[620px]">
+        <div className="lg:col-span-8 flex flex-col items-start text-left space-y-4 sm:space-y-5 lg:pr-4">
+          <div className="w-full max-w-[740px] flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={handlePrev}
@@ -103,7 +127,7 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
           </div>
 
           <div className="space-y-1.5 pt-1">
-            <h2 className="text-3xl sm:text-4xl xl:text-5xl font-bold tracking-[-0.035em] text-zinc-900 leading-tight">
+            <h2 className="text-2xl sm:text-4xl xl:text-5xl font-bold tracking-[-0.035em] text-zinc-900 leading-tight">
               {activeProduct.title}
             </h2>
             <p className="text-sm sm:text-base font-semibold text-emerald-700">
@@ -119,7 +143,7 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
             <button
               type="button"
               onClick={handleOpenProductPage}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors duration-200 shadow-[0_14px_30px_-14px_rgba(24,24,27,0.5)] cursor-pointer"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-sm font-semibold tracking-wide transition-colors duration-200 shadow-[0_14px_30px_-14px_rgba(24,24,27,0.5)] cursor-pointer"
             >
               <span>Lihat Produk</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -127,7 +151,25 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-4 relative flex items-center justify-center lg:justify-start lg:w-[calc(44vw)] py-6 overflow-visible">
+        {/* Mobile Centered 9:16 Video Card */}
+        <div className="lg:hidden flex justify-center py-2">
+          <div className="relative w-[250px] sm:w-[290px] aspect-[9/16] select-none shrink-0">
+            <ProductVideoCard
+              key={activeProduct.id}
+              product={activeProduct}
+              offset={0}
+              isActive={true}
+              isPlaying={isPlaying}
+              isMuted={isMuted}
+              onTogglePlay={() => setIsPlaying((p) => !p)}
+              onToggleMute={() => setIsMuted((m) => !m)}
+              onSelectCard={() => setIsPlaying((p) => !p)}
+            />
+          </div>
+        </div>
+
+        {/* Desktop Right-Bleeding Infinite 9:16 Video Stack */}
+        <div className="hidden lg:flex lg:col-span-4 relative items-center justify-start lg:w-[calc(44vw)] py-6 overflow-visible">
           <div
             className="relative w-[280px] sm:w-[320px] xl:w-[350px] aspect-[9/16] select-none shrink-0"
             style={{ clipPath: "inset(-60px -100vw -60px 0px)" }}
@@ -239,12 +281,12 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
           <a
             href={waOrderUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span>Diskusi via WhatsApp</span>
@@ -253,7 +295,7 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
             href={emailConsultUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <Mail className="w-4 h-4" />
             <span>Kirim Email</span>

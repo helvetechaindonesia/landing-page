@@ -57,13 +57,13 @@ export default function ComposeEmailModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 bg-zinc-950/35 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-zinc-950/35 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-[1.75rem] bg-white border border-zinc-200/95 shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between gap-3">
+      <div className="w-full max-w-2xl max-h-[92dvh] rounded-t-[1.75rem] sm:rounded-[1.75rem] bg-white border border-zinc-200/95 shadow-2xl overflow-hidden flex flex-col">
+        <div className="px-5 sm:px-6 py-4 border-b border-zinc-100 flex items-center justify-between gap-3 shrink-0">
           <div>
             <h3 className="text-base font-bold text-zinc-900">
               Tulis Email Baru
@@ -82,7 +82,10 @@ export default function ComposeEmailModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="p-5 sm:p-6 space-y-4 overflow-y-auto editorial-scroll pwa-safe-bottom"
+        >
           {error && (
             <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-medium text-rose-800">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />

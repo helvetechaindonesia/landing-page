@@ -54,6 +54,7 @@ export default function OfficeLoginView({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
   // OTP & Reset Password state
@@ -99,17 +100,17 @@ export default function OfficeLoginView({
     const ctx = gsap.context(() => {
       if (leftRef.current) {
         gsap.from(leftRef.current, {
-          y: 20,
-          duration: 0.45,
+          y: 18,
+          duration: 0.42,
           ease: "power3.out",
           clearProps: "transform",
         });
       }
       if (cardRef.current) {
         gsap.from(cardRef.current, {
-          y: 30,
+          y: 26,
           scale: 0.985,
-          duration: 0.5,
+          duration: 0.46,
           ease: "power3.out",
           clearProps: "transform",
         });
@@ -328,7 +329,7 @@ export default function OfficeLoginView({
   };
 
   return (
-    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex flex-col justify-between selection:bg-emerald-600 selection:text-white">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex flex-col justify-between selection:bg-emerald-600 selection:text-white pwa-safe-top">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -354,14 +355,14 @@ export default function OfficeLoginView({
         />
       </div>
 
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-10 pt-6 sm:pt-8 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="text-2xl font-bold tracking-tighter text-zinc-900">
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-6 lg:pt-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900">
             {cms.brand.wordmarkPrefix}
             <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>
             .
           </span>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
+          <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.18em] px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
             OFFICE
           </span>
         </div>
@@ -369,24 +370,25 @@ export default function OfficeLoginView({
         <button
           type="button"
           onClick={handleBackToMainSite}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-zinc-200/90 hover:border-zinc-900 text-xs font-semibold text-zinc-700 hover:text-zinc-900 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-full bg-white border border-zinc-200/90 hover:border-zinc-900 text-xs font-semibold text-zinc-700 hover:text-zinc-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Situs Utama</span>
+          <span className="hidden sm:inline">Kembali ke Situs Utama</span>
+          <span className="sm:hidden">Situs</span>
         </button>
       </header>
 
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-6 sm:px-10 py-8 lg:py-0 flex items-stretch lg:items-center">
-        <div className="w-full h-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8 lg:py-0 flex items-center">
+        <div className="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
           <section
             ref={leftRef}
-            className="relative z-20 lg:col-span-7 lg:self-start lg:pt-16 xl:pt-24 space-y-4"
+            className="relative z-20 lg:col-span-7 lg:self-start lg:pt-16 xl:pt-24 space-y-2.5 sm:space-y-4 text-center lg:text-left"
           >
-            <h1 className="text-4xl sm:text-5xl xl:text-[3.65rem] leading-[1.04] tracking-[-0.035em] text-zinc-900">
-              <span className="block font-medium text-zinc-700">
+            <h1 className="text-[1.85rem] sm:text-5xl xl:text-[3.65rem] leading-[1.06] tracking-[-0.035em] text-zinc-900">
+              <span className="block font-medium text-zinc-700 text-lg sm:text-3xl xl:text-[2.45rem]">
                 Kendali Penuh
               </span>
-              <span className="block mt-1">
+              <span className="block mt-0.5 sm:mt-1">
                 <span className="font-bold text-zinc-900">Ekosistem </span>
                 <span className="font-extrabold text-emerald-600">
                   Helvetecha.
@@ -394,7 +396,7 @@ export default function OfficeLoginView({
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-lg">
+            <p className="hidden sm:block text-sm sm:text-base text-zinc-600 leading-relaxed max-w-lg mx-auto lg:mx-0">
               Satu ruang kerja presisi untuk mengelola seluruh lini produk, alur
               kemitraan, perpustakaan dokumentasi, dan identitas digital{" "}
               <span className="font-semibold text-zinc-800">
@@ -404,12 +406,12 @@ export default function OfficeLoginView({
             </p>
           </section>
 
-          <section className="lg:col-span-5">
+          <section className="lg:col-span-5 w-full max-w-md mx-auto lg:max-w-none">
             <div
               ref={cardRef}
-              className="rounded-[2rem] bg-white border border-zinc-200/95 p-7 sm:p-9 shadow-[0_32px_72px_-28px_rgba(24,24,27,0.16)] space-y-5"
+              className="rounded-[1.75rem] sm:rounded-[2rem] bg-white border border-zinc-200/95 p-6 sm:p-9 shadow-[0_24px_64px_-24px_rgba(24,24,27,0.16)] space-y-5"
             >
-              {/* Status Notice Banner (Password Changed / Session Replaced) */}
+              {/* Status Notice Banner */}
               {noticeBanner && (
                 <div
                   role="status"
@@ -439,10 +441,10 @@ export default function OfficeLoginView({
                 </div>
               )}
 
-              {/* Dev Outbox OTP Preview Banner (Only shown locally when SMTP/Resend env not yet set) */}
+              {/* Dev Outbox OTP Preview Banner */}
               {devCodeHint && (
                 <div className="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-3 text-xs text-emerald-900">
-                  <p className="font-bold">Mode Uji Lokal (SMTP/Resend belum diisi)</p>
+                  <p className="font-bold">Mode Uji Lokal</p>
                   <p className="mt-0.5">
                     Kode verifikasi Anda:{" "}
                     <span className="font-mono font-black tracking-widest text-emerald-700 text-sm">
@@ -460,8 +462,8 @@ export default function OfficeLoginView({
                       Masuk ke Helvetecha Office
                     </h2>
                     <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-                      Autentikasi akun administrator untuk mengelola CMS &amp;
-                      aset digital.
+                      Autentikasi akun tim untuk mengakses ruang kerja
+                      Helvetecha.
                     </p>
                   </div>
 
@@ -471,7 +473,7 @@ export default function OfficeLoginView({
                         htmlFor="office-email"
                         className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500"
                       >
-                        Email Administrator
+                        Email Akun
                       </label>
                       <div className="relative">
                         <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -482,8 +484,8 @@ export default function OfficeLoginView({
                           autoComplete="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="angga@helvetecha.com"
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+                          placeholder="angga@helvetecha.tech"
+                          className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -504,7 +506,7 @@ export default function OfficeLoginView({
                             setDevCodeHint(null);
                             setMode("forgot_request");
                           }}
-                          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-zinc-500 hover:text-emerald-700 transition-colors cursor-pointer"
                         >
                           Lupa kata sandi?
                         </button>
@@ -519,7 +521,7 @@ export default function OfficeLoginView({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full pl-10 pr-11 py-3 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+                          className="w-full pl-10 pr-12 py-3.5 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
                         />
                         <button
                           type="button"
@@ -529,7 +531,7 @@ export default function OfficeLoginView({
                               ? "Sembunyikan kata sandi"
                               : "Tampilkan kata sandi"
                           }
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
                         >
                           {showPassword ? (
                             <EyeOff className="w-4 h-4" />
@@ -545,7 +547,7 @@ export default function OfficeLoginView({
                       role="checkbox"
                       aria-checked={rememberMe}
                       onClick={() => setRememberMe((v) => !v)}
-                      className="inline-flex items-center gap-2.5 pt-1 text-left cursor-pointer group"
+                      className="inline-flex items-center gap-2.5 py-1 text-left cursor-pointer group"
                     >
                       <span
                         className={`w-4 h-4 rounded-md flex items-center justify-center border transition-colors ${
@@ -564,12 +566,12 @@ export default function OfficeLoginView({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 disabled:bg-zinc-400 text-white text-sm font-bold transition-colors cursor-pointer mt-2"
+                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 disabled:bg-zinc-400 text-white text-sm font-bold transition-colors cursor-pointer mt-2"
                     >
                       {submitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Memverifikasi Sesi...</span>
+                          <span>Memverifikasi Akun...</span>
                         </>
                       ) : (
                         <>
@@ -582,19 +584,23 @@ export default function OfficeLoginView({
                 </>
               )}
 
-              {/* MODE 2: 2FA EMAIL OTP CHALLENGE */}
+              {/* MODE 2: 2FA LOGIN OTP ONLY (NO PASSWORD RESET) */}
               {mode === "verify_2fa" && (
                 <>
-                  <div className="space-y-1.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mb-2">
-                      <ShieldCheck className="w-5 h-5" />
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                        Verifikasi 2 Langkah · Login
+                      </span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-zinc-900">
-                      Verifikasi 2 Langkah
+                      Masukkan Kode Masuk
                     </h2>
-                    <p className="text-xs sm:text-sm text-zinc-500">
-                      Masukkan kode 6 digit yang dikirim ke{" "}
+                    <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+                      Kami mengirim kode 6 digit ke{" "}
                       <strong className="text-zinc-800">{maskedEmail}</strong>.
+                      Masukkan kode tersebut untuk langsung masuk ke Office.
                     </p>
                   </div>
 
@@ -610,21 +616,25 @@ export default function OfficeLoginView({
                         id="otp-2fa"
                         type="text"
                         inputMode="numeric"
+                        autoComplete="one-time-code"
                         maxLength={6}
                         required
+                        autoFocus
                         value={otpCode}
                         onChange={(e) =>
-                          setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                          setOtpCode(
+                            e.target.value.replace(/\D/g, "").slice(0, 6)
+                          )
                         }
                         placeholder="000000"
-                        className="w-full py-3.5 px-4 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 font-mono text-2xl font-bold tracking-[0.35em] text-center text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+                        className="w-full py-4 px-4 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 font-mono text-2xl font-bold tracking-[0.35em] text-center text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={submitting || otpCode.length !== 6}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-300 text-white text-sm font-bold transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-300 text-white text-sm font-bold transition-colors cursor-pointer"
                     >
                       {submitting ? (
                         <>
@@ -645,9 +655,10 @@ export default function OfficeLoginView({
                         onClick={() => {
                           setErrorMsg(null);
                           setDevCodeHint(null);
+                          setOtpCode("");
                           setMode("login");
                         }}
-                        className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                        className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer py-1"
                       >
                         ← Kembali ke Login
                       </button>
@@ -655,7 +666,7 @@ export default function OfficeLoginView({
                         type="button"
                         disabled={submitting}
                         onClick={(e) => void handlePrimaryLogin(e)}
-                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer py-1"
                       >
                         Kirim Ulang Kode
                       </button>
@@ -664,19 +675,22 @@ export default function OfficeLoginView({
                 </>
               )}
 
-              {/* MODE 3: FORGOT PASSWORD — REQUEST EMAIL OTP */}
+              {/* MODE 3: FORGOT PASSWORD — REQUEST RESET CODE */}
               {mode === "forgot_request" && (
                 <>
-                  <div className="space-y-1.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mb-2">
-                      <KeyRound className="w-5 h-5" />
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800">
+                      <KeyRound className="w-3.5 h-3.5 text-amber-700" />
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                        Pemulihan Lupa Sandi
+                      </span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-zinc-900">
-                      Lupa Kata Sandi
+                      Reset Kata Sandi
                     </h2>
-                    <p className="text-xs sm:text-sm text-zinc-500">
-                      Kami akan mengirimkan kode verifikasi 6 digit ke alamat
-                      email akun Anda.
+                    <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+                      Khusus jika Anda lupa kata sandi. Kami akan mengirim kode
+                      pemulihan 6 digit ke email akun Anda.
                     </p>
                   </div>
 
@@ -694,10 +708,11 @@ export default function OfficeLoginView({
                           id="forgot-email"
                           type="email"
                           required
+                          autoComplete="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="angga@helvetecha.com"
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
+                          placeholder="angga@helvetecha.tech"
+                          className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
                         />
                       </div>
                     </div>
@@ -705,16 +720,16 @@ export default function OfficeLoginView({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 disabled:bg-zinc-400 text-white text-sm font-bold transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 disabled:bg-zinc-400 text-white text-sm font-bold transition-colors cursor-pointer"
                     >
                       {submitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Mengirim Kode...</span>
+                          <span>Mengirim Kode Pemulihan...</span>
                         </>
                       ) : (
                         <>
-                          <span>Kirim Kode Verifikasi</span>
+                          <span>Kirim Kode Reset Sandi</span>
                           <ArrowRight className="w-4 h-4" />
                         </>
                       )}
@@ -727,7 +742,7 @@ export default function OfficeLoginView({
                         setDevCodeHint(null);
                         setMode("login");
                       }}
-                      className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                      className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer py-1"
                     >
                       ← Kembali ke Login
                     </button>
@@ -735,36 +750,45 @@ export default function OfficeLoginView({
                 </>
               )}
 
-              {/* MODE 4: FORGOT PASSWORD — VERIFY OTP & SET NEW PASSWORD */}
+              {/* MODE 4: FORGOT PASSWORD — ENTER RESET OTP & SET NEW PASSWORD */}
               {mode === "forgot_verify" && (
                 <>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800">
+                      <KeyRound className="w-3.5 h-3.5 text-amber-700" />
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                        Pemulihan Lupa Sandi
+                      </span>
+                    </div>
                     <h2 className="text-xl font-bold tracking-[-0.025em] text-zinc-900">
-                      Atur Ulang Kata Sandi
+                      Buat Kata Sandi Baru
                     </h2>
-                    <p className="text-xs text-zinc-500">
-                      Masukkan kode 6 digit dari{" "}
+                    <p className="text-xs text-zinc-500 leading-relaxed">
+                      Masukkan kode pemulihan 6 digit dari{" "}
                       <strong className="text-zinc-800">{maskedEmail}</strong>{" "}
-                      dan buat kata sandi baru.
+                      lalu tentukan kata sandi baru Anda.
                     </p>
                   </div>
 
                   <form onSubmit={handleForgotReset} className="space-y-3.5">
                     <div>
                       <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 mb-1">
-                        Kode Verifikasi 6 Digit
+                        Kode Pemulihan 6 Digit
                       </label>
                       <input
                         type="text"
                         inputMode="numeric"
+                        autoComplete="one-time-code"
                         maxLength={6}
                         required
                         value={otpCode}
                         onChange={(e) =>
-                          setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                          setOtpCode(
+                            e.target.value.replace(/\D/g, "").slice(0, 6)
+                          )
                         }
                         placeholder="000000"
-                        className="w-full py-2.5 px-4 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 font-mono text-xl font-bold tracking-[0.3em] text-center text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
+                        className="w-full py-3 px-4 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 font-mono text-xl font-bold tracking-[0.3em] text-center text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
                       />
                     </div>
 
@@ -772,15 +796,30 @@ export default function OfficeLoginView({
                       <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 mb-1">
                         Kata Sandi Baru (Min. 8 Karakter)
                       </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={8}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
-                      />
+                      <div className="relative">
+                        <input
+                          type={showNewPassword ? "text" : "password"}
+                          required
+                          minLength={8}
+                          autoComplete="new-password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full pl-4 pr-12 py-3 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword((v) => !v)}
+                          aria-label="Tampilkan sandi baru"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                        >
+                          {showNewPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
                     </div>
 
                     <div>
@@ -788,20 +827,21 @@ export default function OfficeLoginView({
                         Konfirmasi Kata Sandi Baru
                       </label>
                       <input
-                        type="password"
+                        type={showNewPassword ? "text" : "password"}
                         required
                         minLength={8}
+                        autoComplete="new-password"
                         value={confirmNewPassword}
                         onChange={(e) => setConfirmNewPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7F7F5] border border-zinc-200/90 text-sm text-zinc-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={submitting || otpCode.length !== 6}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-300 text-white text-sm font-bold transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-300 text-white text-sm font-bold transition-colors cursor-pointer"
                     >
                       {submitting ? (
                         <>
@@ -820,15 +860,15 @@ export default function OfficeLoginView({
                           setErrorMsg(null);
                           setMode("login");
                         }}
-                        className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                        className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer py-1"
                       >
-                        ← Kembali
+                        ← Kembali ke Login
                       </button>
                       <button
                         type="button"
                         disabled={submitting}
                         onClick={(e) => void handleForgotRequest(e)}
-                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer py-1"
                       >
                         Kirim Ulang Kode
                       </button>
@@ -841,7 +881,7 @@ export default function OfficeLoginView({
         </div>
       </main>
 
-      <footer className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 pb-5 flex items-center justify-end text-right">
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pb-4 sm:pb-5 pwa-safe-bottom flex items-center justify-end text-right">
         <span className="text-[11px] text-zinc-500">
           © {new Date().getFullYear()} {cms.brand.legalName}. Seluruh hak cipta
           dilindungi.

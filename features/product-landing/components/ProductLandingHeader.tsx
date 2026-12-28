@@ -25,20 +25,20 @@ export default function ProductLandingHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F4F4F2]/92 backdrop-blur-md border-b border-zinc-200/80">
-      <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 h-16 lg:h-[4.5rem] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <header className="sticky top-0 z-40 bg-[#F4F4F2]/92 backdrop-blur-md border-b border-zinc-200/80 pwa-safe-top">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 h-14 sm:h-16 lg:h-[4.5rem] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBackToMain}
             aria-label="Kembali ke situs utama Helvetecha"
-            className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+            className="text-lg sm:text-2xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
           >
             {brand.wordmarkPrefix}
             <span className="text-emerald-600">{brand.wordmarkAccent}</span>.
           </button>
           <span className="text-zinc-300 font-light">/</span>
-          <span className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 truncate">
+          <span className="text-sm sm:text-lg font-bold tracking-tight text-zinc-900 truncate">
             {productTitle}
           </span>
         </div>
@@ -62,6 +62,22 @@ export default function ProductLandingHeader({
           <ConsultMenu />
         </div>
       </div>
+
+      {/* Mobile PWA Horizontal Section Pills */}
+      <nav
+        aria-label="Navigasi cepat mobile"
+        className="lg:hidden border-t border-zinc-200/60 bg-white/80 backdrop-blur-md px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+      >
+        {navItems.map((nav) => (
+          <a
+            key={nav.href}
+            href={nav.href}
+            className="px-3.5 py-1.5 rounded-full bg-[#F4F4F2] border border-zinc-200/80 text-xs font-semibold text-zinc-700 hover:bg-zinc-900 hover:text-white whitespace-nowrap shrink-0 transition-colors"
+          >
+            {nav.label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

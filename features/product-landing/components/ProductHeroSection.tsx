@@ -42,28 +42,28 @@ export default function ProductHeroSection({
           {product.description}
         </p>
 
-        <div data-pl-rise className="grid grid-cols-3 gap-3 max-w-lg pt-1">
+        <div data-pl-rise className="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg pt-1">
           {standardSpecs.map((spec) => (
             <div
               key={spec.label}
-              className="rounded-2xl bg-white border border-zinc-200/90 px-4 py-3"
+              className="rounded-2xl bg-white border border-zinc-200/90 px-3 sm:px-4 py-2.5 sm:py-3"
             >
-              <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-400 truncate">
                 {spec.label}
               </p>
-              <p className="text-xs sm:text-sm font-bold text-zinc-900 mt-0.5 truncate">
+              <p className="text-[11px] sm:text-sm font-bold text-zinc-900 mt-0.5 truncate">
                 {spec.value}
               </p>
             </div>
           ))}
         </div>
 
-        <div data-pl-rise className="flex flex-wrap items-center gap-3 pt-2">
+        <div data-pl-rise className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2">
           <a
             href={waProductUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors shadow-[0_14px_30px_-14px_rgba(24,24,27,0.45)]"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors shadow-[0_14px_30px_-14px_rgba(24,24,27,0.45)]"
           >
             <span>Pesan {product.title}</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -71,7 +71,7 @@ export default function ProductHeroSection({
 
           <a
             href="#kapabilitas"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white border border-zinc-200/90 hover:border-zinc-900 text-zinc-800 text-xs sm:text-sm font-semibold transition-colors"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white border border-zinc-200/90 hover:border-zinc-900 text-zinc-800 text-xs sm:text-sm font-semibold transition-colors"
           >
             <span>Lihat Fitur</span>
           </a>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { Mail, MessageCircle } from "lucide-react";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import {
   buildMainSiteUrl,
@@ -95,7 +96,7 @@ export default function ProductLineLanding({ slug }: ProductLineLandingProps) {
         onBackToMain={handleBackToMain}
       />
 
-      <main className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20 space-y-20 sm:space-y-28">
+      <main className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-16 lg:py-20 space-y-14 sm:space-y-28">
         <ProductHeroSection
           product={product}
           profile={profile}
@@ -141,6 +142,30 @@ export default function ProductLineLanding({ slug }: ProductLineLandingProps) {
         legalName={cms.brand.legalName}
         onSelectProduct={handleGoProduct}
       />
+
+      {/* Mobile PWA Sticky Bottom Order Bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pwa-dock border-t border-zinc-200/85 px-4 pt-2.5 pwa-safe-bottom">
+        <div className="flex items-center gap-2.5 max-w-md mx-auto">
+          <a
+            href={waProductUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm"
+          >
+            <MessageCircle className="w-4 h-4 text-emerald-400" />
+            <span>Pesan {product.title}</span>
+          </a>
+          <a
+            href={emailProductUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Email tentang ${product.title}`}
+            className="min-h-[46px] min-w-[46px] inline-flex items-center justify-center rounded-full bg-white border border-zinc-200 text-zinc-800 hover:border-emerald-600 transition-colors"
+          >
+            <Mail className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

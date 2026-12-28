@@ -36,8 +36,10 @@ export type OfficeNavGroup =
 export interface OfficeSidebarItem {
   id: OfficeTab;
   label: string;
+  mobileLabel?: string;
   group: OfficeNavGroup;
   icon: typeof LayoutDashboard;
+  mobileVisible: boolean;
 }
 
 export const OFFICE_SIDEBAR_GROUPS: { key: OfficeNavGroup; title: string }[] = [
@@ -49,18 +51,97 @@ export const OFFICE_SIDEBAR_GROUPS: { key: OfficeNavGroup; title: string }[] = [
 ];
 
 export const OFFICE_SIDEBAR_ITEMS: OfficeSidebarItem[] = [
-  { id: "overview", label: "Ringkasan", group: "ikhtisar", icon: LayoutDashboard },
-  { id: "email", label: "Email", group: "komunikasi", icon: Mail },
-  { id: "hero", label: "Beranda (Hero)", group: "halaman", icon: HomeIcon },
-  { id: "product-landing", label: "Halaman Produk", group: "halaman", icon: Globe },
-  { id: "about", label: "Tentang Kami & Brand", group: "halaman", icon: Building2 },
-  { id: "policy", label: "Kebijakan & Legal", group: "halaman", icon: ShieldCheck },
-  { id: "products", label: "Produk & Lisensi", group: "katalog", icon: Layers },
-  { id: "partnership", label: "Kemitraan & Mitra", group: "katalog", icon: Handshake },
-  { id: "documentation", label: "Pustaka & Karya", group: "katalog", icon: BookOpen },
-  { id: "profile", label: "Profil & Keamanan", group: "akses", icon: UserCircle2 },
-  { id: "team", label: "Manajemen Tim", group: "akses", icon: Users },
+  {
+    id: "overview",
+    label: "Ringkasan",
+    mobileLabel: "Ringkasan",
+    group: "ikhtisar",
+    icon: LayoutDashboard,
+    mobileVisible: true,
+  },
+  {
+    id: "email",
+    label: "Email",
+    mobileLabel: "Email",
+    group: "komunikasi",
+    icon: Mail,
+    mobileVisible: true,
+  },
+  {
+    id: "hero",
+    label: "Beranda (Hero)",
+    group: "halaman",
+    icon: HomeIcon,
+    mobileVisible: false,
+  },
+  {
+    id: "product-landing",
+    label: "Halaman Produk",
+    group: "halaman",
+    icon: Globe,
+    mobileVisible: false,
+  },
+  {
+    id: "about",
+    label: "Tentang Kami & Brand",
+    group: "halaman",
+    icon: Building2,
+    mobileVisible: false,
+  },
+  {
+    id: "policy",
+    label: "Kebijakan & Legal",
+    group: "halaman",
+    icon: ShieldCheck,
+    mobileVisible: false,
+  },
+  {
+    id: "products",
+    label: "Produk & Lisensi",
+    mobileLabel: "Produk",
+    group: "katalog",
+    icon: Layers,
+    mobileVisible: true,
+  },
+  {
+    id: "partnership",
+    label: "Kemitraan & Mitra",
+    group: "katalog",
+    icon: Handshake,
+    mobileVisible: false,
+  },
+  {
+    id: "documentation",
+    label: "Pustaka & Karya",
+    group: "katalog",
+    icon: BookOpen,
+    mobileVisible: false,
+  },
+  {
+    id: "team",
+    label: "Manajemen Tim",
+    mobileLabel: "Tim",
+    group: "akses",
+    icon: Users,
+    mobileVisible: true,
+  },
+  {
+    id: "profile",
+    label: "Profil & Keamanan",
+    mobileLabel: "Profil",
+    group: "akses",
+    icon: UserCircle2,
+    mobileVisible: true,
+  },
 ];
+
+export const OFFICE_MOBILE_ITEMS = OFFICE_SIDEBAR_ITEMS.filter(
+  (item) => item.mobileVisible
+);
+
+export const OFFICE_DESKTOP_ONLY_TABS = new Set<OfficeTab>(
+  OFFICE_SIDEBAR_ITEMS.filter((item) => !item.mobileVisible).map((i) => i.id)
+);
 
 export interface OfficeModuleProps {
   cms: SiteCMSData;

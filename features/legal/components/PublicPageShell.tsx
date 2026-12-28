@@ -21,7 +21,7 @@ export default function PublicPageShell({
       <PublicNavbar />
 
       <div
-        className={`flex-1 w-full ${maxWidthClass} mx-auto px-5 sm:px-8 pt-28 pb-16`}
+        className={`flex-1 w-full ${maxWidthClass} mx-auto px-4 sm:px-8 pt-24 sm:pt-28 pb-16 pwa-safe-bottom`}
       >
         <Link
           href="/"

@@ -26,6 +26,45 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* PWA Safe Area & Native App Dock Helpers */
+.pwa-safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pwa-safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pwa-dock {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 -8px 32px -12px rgba(24, 24, 27, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.partner-carousel-stage {
+  --partner-step-x: 112px;
+}
+
+@media (min-width: 640px) {
+  .partner-carousel-stage {
+    --partner-step-x: 175px;
   }
 }
 
@@ -49,12 +88,14 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-.tactile-surface:hover {
-  box-shadow:
-    0 2px 4px rgba(24, 24, 27, 0.06),
-    0 24px 44px -16px rgba(5, 150, 105, 0.16),
-    0 12px 24px -12px rgba(24, 24, 27, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+@media (hover: hover) {
+  .tactile-surface:hover {
+    box-shadow:
+      0 2px 4px rgba(24, 24, 27, 0.06),
+      0 24px 44px -16px rgba(5, 150, 105, 0.16),
+      0 12px 24px -12px rgba(24, 24, 27, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
 }
 
 /* Refined Light Scrollbar for Overlay Sheets */
