@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { verifyLoginTwoFactor } from "@/services/auth.service";
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "auth-verify-2fa",
+    maxRequests: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const body = (await request.json()) as {
       challengeId?: string;

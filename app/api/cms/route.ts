@@ -9,7 +9,9 @@ import {
   getCachedPublicSiteCMS,
   invalidatePublicSiteCMS,
 } from "@/services/cms-cache.service";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { readSiteCMS, writeSiteCMS } from "@/services/cms.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-cms-write",
+    maxRequests: 40,
+    windowMs: 5 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user } = await getAuthenticatedOfficeClient();
     if (!user) {
@@ -58,6 +67,18 @@ export async function POST(request: Request) {
     const body = (await request.json()) as Partial<SiteCMSData> & {
       reset?: boolean;
     };
+
+    const perm = await assertOfficePermission(
+      supabase,
+      user,
+      body.reset ? "cms:reset" : "cms:write"
+    );
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Akses tidak diizinkan." },
+        { status: 403 }
+      );
+    }
 
     const saved = await writeSiteCMS(body, Boolean(body.reset), supabase);
     invalidatePublicSiteCMS();

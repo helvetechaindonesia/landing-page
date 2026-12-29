@@ -23,6 +23,7 @@ import {
   getTeamMemberByAuthOrEmail,
 } from "@/repositories/team.repository";
 import { issueOtpChallenge, verifyOtpChallenge } from "./otp.service";
+import { logSecurityEvent, validateStrongPassword } from "./security.service";
 
 export function formatAuditTimestamp(date = new Date()): string {
   return (
@@ -104,6 +105,13 @@ async function completeAuthenticatedLogin(opts: {
   });
 
   if (error || !data.user || !data.session) {
+    logSecurityEvent({
+      event: "auth_login_failed",
+      severity: "warn",
+      actor: opts.email,
+      path: "/api/auth/login",
+      detail: "Invalid credentials",
+    });
     return {
       ok: false,
       status: 401,
@@ -398,11 +406,12 @@ export async function confirmForgotPasswordReset(input: {
     };
   }
 
-  if (newPassword.length < 8) {
+  const pwdCheck = validateStrongPassword(newPassword);
+  if (!pwdCheck.valid) {
     return {
       ok: false as const,
       status: 400,
-      error: "Kata sandi baru minimal 8 karakter.",
+      error: pwdCheck.error || "Kata sandi baru tidak memenuhi standar keamanan.",
     };
   }
 
@@ -620,11 +629,12 @@ export async function changeOfficePassword(input: {
     };
   }
 
-  if (newPassword.length < 8) {
+  const pwdCheck = validateStrongPassword(newPassword);
+  if (!pwdCheck.valid) {
     return {
       ok: false,
       status: 400,
-      error: "Kata sandi baru minimal 8 karakter.",
+      error: pwdCheck.error || "Kata sandi baru tidak memenuhi standar keamanan.",
     };
   }
 

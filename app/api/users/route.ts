@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
+import { guardApiRequest } from "@/services/api-guard.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 import {
   createVerifiedOfficeUser,
   listOfficeUsers,
@@ -40,6 +42,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-user-create",
+    maxRequests: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user, session, sessionReplaced } =
       await getAuthenticatedOfficeClient();
@@ -51,6 +60,14 @@ export async function POST(request: Request) {
           error: "Akses ditolak. Silakan masuk terlebih dahulu.",
         },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "user:manage");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Hanya Owner yang dapat mengelola akun tim." },
+        { status: 403 }
       );
     }
 

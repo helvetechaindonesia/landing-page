@@ -26,6 +26,7 @@ import {
 import { formatAuditTimestamp } from "./auth.service";
 import { validateDeliverableEmail } from "./email-transport.service";
 import { issueOtpChallenge, verifyOtpChallenge } from "./otp.service";
+import { validateStrongPassword } from "./security.service";
 
 function isValidRole(role: string): role is OfficeRole {
   return (OFFICE_ROLES as string[]).includes(role);
@@ -129,11 +130,12 @@ export async function createVerifiedOfficeUser(
     };
   }
 
-  if (password.length < 8) {
+  const pwdCheck = validateStrongPassword(password);
+  if (!pwdCheck.valid) {
     return {
       ok: false as const,
       status: 400,
-      error: "Kata sandi awal minimal 8 karakter.",
+      error: pwdCheck.error || "Kata sandi awal tidak memenuhi standar keamanan.",
     };
   }
 
@@ -295,6 +297,17 @@ export async function updateOfficeUser(
     dbPatch.department = input.department.trim();
   if (input.twoFactorEnabled !== undefined) {
     dbPatch.two_factor_enabled = Boolean(input.twoFactorEnabled);
+  }
+
+  if (input.newPassword && input.newPassword.trim().length > 0) {
+    const pwdCheck = validateStrongPassword(input.newPassword);
+    if (!pwdCheck.valid) {
+      return {
+        ok: false as const,
+        status: 400,
+        error: pwdCheck.error || "Kata sandi baru tidak memenuhi standar keamanan.",
+      };
+    }
   }
 
   const adminClient = createAdminServerClient();

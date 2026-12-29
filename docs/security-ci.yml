@@ -1,0 +1,44 @@
+name: Helvetecha Security & Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-and-tests:
+    name: SCA Audit, Typecheck, Lint & Security Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: npm ci
+
+      - name: Production Dependency CVE Audit (High/Critical Block)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run Automated Unit & Security Regression Tests
+        run: npm test
+
+      - name: TypeScript Strict Typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint Static Analysis
+        run: npm run lint

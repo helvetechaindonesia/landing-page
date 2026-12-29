@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isTrustedHost } from "@/services/security.service";
 
 const OFFICE_REMEMBER_COOKIE = "hv_office_remember";
 const OFFICE_DEVICE_COOKIE = "hv_office_device_token";
@@ -34,6 +35,9 @@ function extractSubdomain(hostname: string): string | null {
 
 export async function proxy(request: NextRequest) {
   const hostHeader = request.headers.get("host") || "";
+  if (hostHeader && !isTrustedHost(hostHeader)) {
+    return new NextResponse("Invalid Host Header", { status: 400 });
+  }
   const subdomain = extractSubdomain(hostHeader);
   const { pathname } = request.nextUrl;
 
@@ -176,6 +180,8 @@ export async function proxy(request: NextRequest) {
     refreshedCookies.forEach(({ name, value, options }) => {
       res.cookies.set(name, value, options);
     });
+    res.headers.set("Referrer-Policy", "no-referrer");
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
     return res;
   };
 

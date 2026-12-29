@@ -57,9 +57,11 @@ export function CMSProvider({
   }, []);
 
   useEffect(() => {
-    if (!initialCms) {
+    if (initialCms) return;
+    const timer = window.setTimeout(() => {
       void refreshCms();
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [initialCms, refreshCms]);
 
   const saveCms = useCallback(

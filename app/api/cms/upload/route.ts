@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { processAndUploadMedia } from "@/services/media.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-media-upload",
+    maxRequests: 25,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user } = await getAuthenticatedOfficeClient();
     if (!user) {
@@ -13,6 +22,14 @@ export async function POST(request: Request) {
             "Akses ditolak. Silakan masuk terlebih dahulu untuk mengunggah media.",
         },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "media:upload");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Akses unggah media ditolak." },
+        { status: 403 }
       );
     }
 

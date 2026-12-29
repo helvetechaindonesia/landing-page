@@ -1,10 +1,23 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { ingestInboundWebhookEmail } from "@/services/email-inbox.service";
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "email-inbound",
+    maxRequests: 60,
+    windowMs: 60 * 1000,
+    skipCsrf: true,
+  });
+  if (blocked) return blocked;
+
   try {
+    const rawBody = await request.text();
     const secret = request.headers.get("x-inbound-secret");
-    const body = (await request.json()) as {
+    const signatureHeader = request.headers.get("x-inbound-signature");
+    const timestampHeader = request.headers.get("x-inbound-timestamp");
+
+    const body = JSON.parse(rawBody || "{}") as {
       fromName?: string;
       fromEmail?: string;
       toEmail?: string;
@@ -16,6 +29,9 @@ export async function POST(request: Request) {
 
     const result = await ingestInboundWebhookEmail({
       secret,
+      signatureHeader,
+      timestampHeader,
+      rawBody,
       ...body,
     });
 

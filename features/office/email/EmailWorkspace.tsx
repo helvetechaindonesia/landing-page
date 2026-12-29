@@ -104,7 +104,10 @@ export default function EmailWorkspace({
   );
 
   useEffect(() => {
-    void loadMailbox();
+    const timer = window.setTimeout(() => {
+      void loadMailbox();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadMailbox]);
 
   useEffect(() => {

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import OfficeDesktopOnlyNotice from "@/features/office/shared/OfficeDesktopOnlyNotice";
 import BrandLogo from "@/features/shared/BrandLogo";
+import { buildMainSiteUrl } from "@/services/product.service";
 import { useSiteCMS } from "@/state/cms-context";
 
 const SAVED_EMAIL_KEY = "hv_office_saved_email";
@@ -78,12 +79,7 @@ export default function OfficeLoginView({
   const leftRef = useRef<HTMLDivElement>(null);
 
   const handleBackToMainSite = () => {
-    const { protocol, host } = window.location;
-    if (host.startsWith("office.")) {
-      window.location.assign(`${protocol}//${host.replace(/^office\./, "")}`);
-    } else {
-      window.location.assign("/");
-    }
+    window.location.assign(buildMainSiteUrl());
   };
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createStatelessServerClient } from "@/database/stateless";
 import type {
@@ -18,6 +19,12 @@ import {
   isValidEmailSyntax,
   sendTransactionalEmail,
 } from "./email-transport.service";
+import {
+  hasHeaderInjection,
+  logSecurityEvent,
+  timingSafeStringEqual,
+  verifyHmacWebhookSignature,
+} from "./security.service";
 
 export interface MailboxSnapshot {
   messages: OfficeEmailMessage[];
@@ -79,25 +86,25 @@ export async function sendOfficeEmailMessage(
   const subject = (input.subject || "").trim();
   const bodyText = (input.bodyText || "").trim();
 
-  if (!to || !isValidEmailSyntax(to)) {
+  if (!to || !isValidEmailSyntax(to) || hasHeaderInjection(to)) {
     return {
       ok: false as const,
       status: 400,
       error: "Alamat email tujuan tidak valid.",
     };
   }
-  if (!subject) {
+  if (!subject || hasHeaderInjection(subject) || subject.length > 240) {
     return {
       ok: false as const,
       status: 400,
-      error: "Subjek email wajib diisi.",
+      error: "Subjek email wajib diisi dan tidak boleh mengandung karakter kontrol.",
     };
   }
-  if (!bodyText) {
+  if (!bodyText || bodyText.length > 50_000) {
     return {
       ok: false as const,
       status: 400,
-      error: "Isi pesan email wajib diisi.",
+      error: "Isi pesan email wajib diisi (maksimal 50.000 karakter).",
     };
   }
 
@@ -124,7 +131,7 @@ export async function sendOfficeEmailMessage(
     };
   }
 
-  const id = `mail-sent-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const id = `mail-sent-${crypto.randomUUID()}`;
   await recordSystemEmail(supabase, {
     id,
     folder: "sent",
@@ -158,6 +165,9 @@ export async function sendOfficeEmailMessage(
 
 export async function ingestInboundWebhookEmail(input: {
   secret?: string | null;
+  signatureHeader?: string | null;
+  timestampHeader?: string | null;
+  rawBody?: string;
   fromName?: string;
   fromEmail?: string;
   toEmail?: string;
@@ -167,7 +177,34 @@ export async function ingestInboundWebhookEmail(input: {
   messageId?: string;
 }) {
   const configuredSecret = process.env.EMAIL_INBOUND_SECRET?.trim();
-  if (!configuredSecret || input.secret !== configuredSecret) {
+  if (!configuredSecret) {
+    return {
+      ok: false as const,
+      status: 401,
+      error: "Inbound webhook secret belum dikonfigurasi.",
+    };
+  }
+
+  let authorized = false;
+  if (input.signatureHeader && input.timestampHeader && input.rawBody !== undefined) {
+    const hmacCheck = verifyHmacWebhookSignature({
+      rawBody: input.rawBody,
+      signatureHeader: input.signatureHeader,
+      timestampHeader: input.timestampHeader,
+      secret: configuredSecret,
+    });
+    authorized = hmacCheck.valid;
+  } else if (input.secret) {
+    authorized = timingSafeStringEqual(input.secret, configuredSecret);
+  }
+
+  if (!authorized) {
+    logSecurityEvent({
+      event: "inbound_webhook_unauthorized",
+      severity: "high",
+      path: "/api/emails/inbound",
+      detail: "Invalid inbound email webhook secret or HMAC signature",
+    });
     return {
       ok: false as const,
       status: 401,
@@ -179,7 +216,7 @@ export async function ingestInboundWebhookEmail(input: {
   const toEmail = (input.toEmail || "support@helvetecha.tech").trim().toLowerCase();
   const subject = (input.subject || "(Tanpa Subjek)").trim();
 
-  if (!fromEmail || !isValidEmailSyntax(fromEmail)) {
+  if (!fromEmail || !isValidEmailSyntax(fromEmail) || hasHeaderInjection(fromEmail)) {
     return { ok: false as const, status: 400, error: "fromEmail tidak valid." };
   }
 
@@ -192,7 +229,7 @@ export async function ingestInboundWebhookEmail(input: {
     };
   }
 
-  const id = `mail-in-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const id = `mail-in-${crypto.randomUUID()}`;
   await recordSystemEmail(supabase, {
     id,
     folder: "inbox",

@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { requestForgotPasswordOtp } from "@/services/auth.service";
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "auth-forgot-password",
+    maxRequests: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const body = (await request.json()) as { email?: string };
     const result = await requestForgotPasswordOtp(body.email);

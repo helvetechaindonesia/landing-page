@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { sendOfficeEmailMessage } from "@/services/email-inbox.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 
 export async function POST(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-email-send",
+    maxRequests: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user, sessionReplaced } =
       await getAuthenticatedOfficeClient();
@@ -10,6 +19,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { ok: false, sessionReplaced, error: "Akses ditolak." },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "email:send");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Akses kirim email ditolak." },
+        { status: 403 }
       );
     }
 

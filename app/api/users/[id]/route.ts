@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
+import { guardApiRequest } from "@/services/api-guard.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 import {
   deleteOfficeUser,
   updateOfficeUser,
@@ -9,6 +11,13 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-user-update",
+    maxRequests: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user, session, sessionReplaced } =
       await getAuthenticatedOfficeClient();
@@ -16,6 +25,14 @@ export async function PATCH(
       return NextResponse.json(
         { ok: false, sessionReplaced, error: "Akses ditolak." },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "user:manage");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Hanya Owner yang dapat mengubah akun tim." },
+        { status: 403 }
       );
     }
 
@@ -62,9 +79,16 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-user-delete",
+    maxRequests: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user, session, sessionReplaced } =
       await getAuthenticatedOfficeClient();
@@ -72,6 +96,14 @@ export async function DELETE(
       return NextResponse.json(
         { ok: false, sessionReplaced, error: "Akses ditolak." },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "user:manage");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Hanya Owner yang dapat menghapus akun tim." },
+        { status: 403 }
       );
     }
 

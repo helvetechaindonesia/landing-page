@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
 import type { OfficeUserProfile } from "@/domain/types";
+import { guardApiRequest } from "@/services/api-guard.service";
 import { invalidatePublicSiteCMS } from "@/services/cms-cache.service";
+import { assertOfficePermission } from "@/services/rbac.service";
 import { updateCurrentUserProfile } from "@/services/user-management.service";
 
 export async function PATCH(request: Request) {
+  const blocked = guardApiRequest(request, {
+    bucket: "office-profile-update",
+    maxRequests: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (blocked) return blocked;
+
   try {
     const { supabase, user, sessionReplaced } =
       await getAuthenticatedOfficeClient();
@@ -18,6 +27,14 @@ export async function PATCH(request: Request) {
             : "Sesi login tidak ditemukan.",
         },
         { status: 401 }
+      );
+    }
+
+    const perm = await assertOfficePermission(supabase, user, "profile:self");
+    if (!perm.allowed) {
+      return NextResponse.json(
+        { ok: false, error: perm.error || "Akses profil ditolak." },
+        { status: 403 }
       );
     }
 

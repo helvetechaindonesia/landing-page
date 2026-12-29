@@ -122,7 +122,7 @@ export async function issueOtpChallenge(
   // Record outgoing verification email into Office mailbox log (non-blocking best-effort)
   try {
     await recordSystemEmail(supabase, {
-      id: `mail-otp-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      id: `mail-otp-${crypto.randomUUID()}`,
       folder: "sent",
       fromName: "Helvetecha Office Security",
       fromEmail: sent.fromAddress,

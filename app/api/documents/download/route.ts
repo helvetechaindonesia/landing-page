@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolveDocumentDownload } from "@/services/document.service";
+import { isSafePublicUrl } from "@/services/security.service";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,12 @@ export async function GET(request: Request) {
   }
 
   if (outcome.kind === "redirect") {
+    if (!isSafePublicUrl(outcome.url)) {
+      return NextResponse.json(
+        { ok: false, error: "URL dokumen tidak valid." },
+        { status: 400 }
+      );
+    }
     return NextResponse.redirect(new URL(outcome.url, request.url));
   }
 
@@ -25,7 +32,8 @@ export async function GET(request: Request) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="${outcome.filename}"`,
-      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store",
     },
   });
 }

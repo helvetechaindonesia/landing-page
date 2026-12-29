@@ -49,7 +49,9 @@ export function useOfficeSession() {
   }, [redirectToLogin]);
 
   useEffect(() => {
-    void refreshSession();
+    const initTimer = window.setTimeout(() => {
+      void refreshSession();
+    }, 0);
 
     const handleFocus = () => {
       void refreshSession();
@@ -76,6 +78,7 @@ export function useOfficeSession() {
       .subscribe();
 
     return () => {
+      window.clearTimeout(initTimer);
       window.removeEventListener("focus", handleFocus);
       window.clearInterval(interval);
       void supabaseBrowser.removeChannel(channel);
