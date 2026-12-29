@@ -46,7 +46,15 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/images") ||
     pathname.startsWith("/videos") ||
-    pathname.startsWith("/uploads")
+    pathname.startsWith("/uploads") ||
+    pathname.startsWith("/.well-known") ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/opengraph-image" ||
+    pathname === "/twitter-image" ||
+    pathname === "/icon" ||
+    pathname === "/apple-icon"
   ) {
     return NextResponse.next();
   }
@@ -182,6 +190,7 @@ export async function proxy(request: NextRequest) {
     });
     res.headers.set("Referrer-Policy", "no-referrer");
     res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     return res;
   };
 

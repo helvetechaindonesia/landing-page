@@ -3,12 +3,14 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { NAV_ITEMS } from "@/domain/defaults";
 import type { SheetTab } from "@/domain/types";
 import ConsultMenu from "@/features/landing/components/ConsultMenu";
 import MobileBottomNav from "@/features/landing/components/MobileBottomNav";
 import BrandLogo from "@/features/shared/BrandLogo";
+import { buildProductCanonicalUrl } from "@/services/seo.service";
 import { useSiteCMS } from "@/state/cms-context";
 
 const EditorialSheet = dynamic(
@@ -153,6 +155,34 @@ export default function Home() {
           © {new Date().getFullYear()} {cms.brand.legalName}.
         </span>
       </footer>
+
+      {/* Semantic Crawlability & Assistive Navigation Landmark (Zero visual footprint) */}
+      <nav
+        aria-label="Peta Situs dan Lini Produk Helvetecha"
+        className="sr-only"
+      >
+        <ul>
+          <li>
+            <Link href="/about">Tentang {cms.brand.legalName}</Link>
+          </li>
+          <li>
+            <Link href="/privacy">Kebijakan Privasi (UU PDP)</Link>
+          </li>
+          <li>
+            <Link href="/terms">Syarat dan Ketentuan Layanan</Link>
+          </li>
+          <li>
+            <Link href="/sla">Kebijakan Lisensi dan SLA</Link>
+          </li>
+          {cms.products.map((product) => (
+            <li key={product.id}>
+              <a href={buildProductCanonicalUrl(product.id)}>
+                {product.title} — {product.subtitle}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <MobileBottomNav activeTab={activeSheet} onSelectTab={openTab} />
 
