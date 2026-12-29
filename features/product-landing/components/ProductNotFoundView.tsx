@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import type { BrandIdentityCMS, DigitalProduct } from "@/domain/types";
+import BrandLogo from "@/features/shared/BrandLogo";
 
 interface ProductNotFoundViewProps {
   slug: string;
@@ -24,10 +25,10 @@ export default function ProductNotFoundView({
         <button
           type="button"
           onClick={onBackToMain}
-          className="text-2xl font-bold tracking-tighter text-zinc-900 cursor-pointer"
+          aria-label="Kembali ke Helvetecha"
+          className="cursor-pointer flex items-center"
         >
-          {brand.wordmarkPrefix}
-          <span className="text-emerald-600">{brand.wordmarkAccent}</span>.
+          <BrandLogo brand={brand} size="md" />
         </button>
         <button
           type="button"

@@ -161,6 +161,8 @@ export interface HeroCMS {
 export interface BrandIdentityCMS {
   wordmarkPrefix: string;
   wordmarkAccent: string;
+  logoSvg?: string;
+  logoColor?: string;
   legalName: string;
   dnaTitle: string;
   slogan: string;

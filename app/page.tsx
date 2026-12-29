@@ -14,6 +14,7 @@ import MobileBottomNav from "@/features/landing/components/MobileBottomNav";
 import PartnershipSheet from "@/features/landing/components/PartnershipSheet";
 import PolicySheet from "@/features/landing/components/PolicySheet";
 import ProductsSheet from "@/features/landing/components/ProductsSheet";
+import BrandLogo from "@/features/shared/BrandLogo";
 import { useSiteCMS } from "@/state/cms-context";
 
 export default function Home() {
@@ -90,10 +91,9 @@ export default function Home() {
               type="button"
               onClick={() => openTab("about")}
               aria-label="Tentang Helvetecha"
-              className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity cursor-pointer"
+              className="hover:opacity-80 transition-opacity cursor-pointer flex items-center"
             >
-              {cms.brand.wordmarkPrefix}
-              <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>.
+              <BrandLogo brand={cms.brand} size="md" />
             </button>
           </div>
 

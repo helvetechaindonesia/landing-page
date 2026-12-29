@@ -8,6 +8,7 @@ import {
   OFFICE_SIDEBAR_ITEMS,
   type OfficeTab,
 } from "@/features/office/shared/types";
+import BrandLogo from "@/features/shared/BrandLogo";
 
 interface SidebarProfileCardData {
   name: string;
@@ -109,11 +110,7 @@ export default function OfficeSidebar({
         <div className="space-y-6 overflow-y-auto editorial-scroll pr-1">
           <div className="flex items-center justify-between px-2 pt-1">
             <div className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tighter text-zinc-900">
-                {brand.wordmarkPrefix}
-                <span className="text-emerald-600">{brand.wordmarkAccent}</span>
-                .
-              </span>
+              <BrandLogo brand={brand} size="sm" mode="both" />
               <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
                 OFFICE
               </span>
@@ -190,13 +187,7 @@ export default function OfficeSidebar({
           <div className="w-72 bg-white h-full p-5 flex flex-col justify-between shadow-2xl">
             <div className="space-y-6 overflow-y-auto">
               <div className="flex items-center justify-between">
-                <span className="text-xl font-bold tracking-tighter text-zinc-900">
-                  {brand.wordmarkPrefix}
-                  <span className="text-emerald-600">
-                    {brand.wordmarkAccent}
-                  </span>
-                  .
-                </span>
+                <BrandLogo brand={brand} size="sm" />
                 <button
                   type="button"
                   onClick={onCloseMobileNav}

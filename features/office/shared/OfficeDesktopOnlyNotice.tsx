@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Monitor } from "lucide-react";
+import BrandLogo from "@/features/shared/BrandLogo";
 import { buildMainSiteUrl } from "@/services/product.service";
 import { useSiteCMS } from "@/state/cms-context";
 
@@ -15,11 +16,7 @@ export default function OfficeDesktopOnlyNotice() {
     <div className="lg:hidden min-h-dvh studio-canvas-bg text-zinc-900 flex flex-col justify-between p-6">
       <header className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold tracking-tighter text-zinc-900">
-            {cms.brand.wordmarkPrefix}
-            <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>
-            .
-          </span>
+          <BrandLogo brand={cms.brand} size="md" />
           <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
             OFFICE
           </span>

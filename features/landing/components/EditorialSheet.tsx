@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { X } from "lucide-react";
 import { NAV_ITEMS } from "@/domain/defaults";
 import type { SheetTab } from "@/domain/types";
+import BrandLogo from "@/features/shared/BrandLogo";
 import { useSiteCMS } from "@/state/cms-context";
 
 interface EditorialSheetProps {
@@ -141,10 +142,9 @@ export default function EditorialSheet({
                 : onSwitchTab("about")
             }
             aria-label="Tentang Helvetecha"
-            className="text-lg sm:text-xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+            className="hover:opacity-80 transition-opacity cursor-pointer shrink-0 flex items-center"
           >
-            {cms.brand.wordmarkPrefix}
-            <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>.
+            <BrandLogo brand={cms.brand} size="sm" />
           </button>
 
           <nav

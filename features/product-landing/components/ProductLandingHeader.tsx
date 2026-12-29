@@ -2,6 +2,7 @@
 
 import type { BrandIdentityCMS } from "@/domain/types";
 import ConsultMenu from "@/features/landing/components/ConsultMenu";
+import BrandLogo from "@/features/shared/BrandLogo";
 
 interface ProductLandingHeaderProps {
   brand: BrandIdentityCMS;
@@ -32,10 +33,9 @@ export default function ProductLandingHeader({
             type="button"
             onClick={onBackToMain}
             aria-label="Kembali ke situs utama Helvetecha"
-            className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+            className="hover:opacity-80 transition-opacity cursor-pointer shrink-0 flex items-center"
           >
-            {brand.wordmarkPrefix}
-            <span className="text-emerald-600">{brand.wordmarkAccent}</span>.
+            <BrandLogo brand={brand} size="md" />
           </button>
           <span className="text-zinc-300 font-light">/</span>
           <span className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 truncate">

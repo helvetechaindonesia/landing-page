@@ -45,6 +45,10 @@ import {
   syncActivityLogs,
   syncTeamMembers,
 } from "@/repositories/team.repository";
+import {
+  normalizeLogoHexColor,
+  validateAndProcessBrandSvg,
+} from "./brand-logo.service";
 import { syncProductSubdomainsWithVercel } from "./vercel-domain.service";
 
 export async function readSiteCMS(
@@ -120,9 +124,24 @@ export async function writeSiteCMS(
         : patch.products || []
       : null;
 
-  const nextBrand: BrandIdentityCMS = reset
+  const rawNextBrand: BrandIdentityCMS = reset
     ? DEFAULT_CMS_DATA.brand
     : { ...current.brand, ...(patch.brand || {}) };
+
+  let sanitizedLogoSvg = rawNextBrand.logoSvg || "";
+  if (sanitizedLogoSvg.trim()) {
+    const processed = validateAndProcessBrandSvg(sanitizedLogoSvg);
+    if (!processed.ok) {
+      throw new Error(processed.error || "Logo SVG tidak valid.");
+    }
+    sanitizedLogoSvg = processed.svg || "";
+  }
+
+  const nextBrand: BrandIdentityCMS = {
+    ...rawNextBrand,
+    logoSvg: sanitizedLogoSvg,
+    logoColor: normalizeLogoHexColor(rawNextBrand.logoColor),
+  };
   const nextHero: HeroCMS = reset
     ? DEFAULT_CMS_DATA.hero
     : { ...current.hero, ...(patch.hero || {}) };

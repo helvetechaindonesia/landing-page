@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import BrandLogo from "@/features/shared/BrandLogo";
 import { buildWaUrl } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
 
@@ -39,10 +40,10 @@ export default function PublicNavbar() {
       >
         <Link
           href="/about"
-          className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900 hover:opacity-80 transition-opacity"
+          aria-label="Tentang Helvetecha"
+          className="hover:opacity-80 transition-opacity flex items-center"
         >
-          {cms.brand.wordmarkPrefix}
-          <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>.
+          <BrandLogo brand={cms.brand} size="md" />
         </Link>
 
         <div className="hidden md:flex items-center gap-6">

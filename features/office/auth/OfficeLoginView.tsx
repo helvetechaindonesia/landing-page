@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import OfficeDesktopOnlyNotice from "@/features/office/shared/OfficeDesktopOnlyNotice";
+import BrandLogo from "@/features/shared/BrandLogo";
 import { useSiteCMS } from "@/state/cms-context";
 
 const SAVED_EMAIL_KEY = "hv_office_saved_email";
@@ -360,11 +361,7 @@ export default function OfficeLoginView({
 
       <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-6 lg:pt-8 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-xl sm:text-2xl font-bold tracking-tighter text-zinc-900">
-            {cms.brand.wordmarkPrefix}
-            <span className="text-emerald-600">{cms.brand.wordmarkAccent}</span>
-            .
-          </span>
+          <BrandLogo brand={cms.brand} size="md" mode="both" />
           <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.18em] px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
             OFFICE
           </span>

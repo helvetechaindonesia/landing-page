@@ -451,6 +451,8 @@ export const DEFAULT_CMS_DATA: SiteCMSData = {
   brand: {
     wordmarkPrefix: "helve",
     wordmarkAccent: "techa",
+    logoSvg: "",
+    logoColor: "#059669",
     legalName: "PT Helvetecha Digital Solusi",
     dnaTitle: "Born Perfected",
     slogan: "i don't think you are more perfect than helvetecha",
