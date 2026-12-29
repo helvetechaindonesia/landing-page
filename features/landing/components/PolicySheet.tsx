@@ -53,12 +53,12 @@ export default function PolicySheet() {
           Prinsip &amp; Etika Kemitraan
         </h3>
 
-        {/* MOBILE ONLY: Prinsip & Etika Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan) */}
+        {/* MOBILE ONLY: Prinsip & Etika Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan, Konten Tuntas) */}
         <div className="md:hidden">
           <MobileInfiniteStack
             items={cms.principles}
-            cardWidthClass="w-[80vw] max-w-[330px]"
-            stageHeightClass="h-[440px]"
+            cardWidthClass="w-[82vw] max-w-[335px]"
+            autoHeight
             renderCard={(principle) => {
               const Icon = principleIconMap[principle.icon];
               return (
@@ -69,24 +69,24 @@ export default function PolicySheet() {
                     </div>
 
                     <div>
-                      <h4 className="text-lg font-bold tracking-[-0.02em] text-zinc-900 mb-1.5 leading-snug">
+                      <h4 className="text-lg font-bold tracking-[-0.02em] text-zinc-900 mb-2 leading-snug">
                         {principle.title}
                       </h4>
-                      <p className="text-xs text-zinc-600 leading-relaxed line-clamp-5">
+                      <p className="text-xs text-zinc-600 leading-relaxed">
                         {principle.content}
                       </p>
                     </div>
                   </div>
 
                   {principle.notes && principle.notes.length > 0 && (
-                    <ul className="pt-3 border-t border-zinc-100 space-y-1.5">
-                      {principle.notes.slice(0, 3).map((note) => (
+                    <ul className="pt-3.5 border-t border-zinc-100 space-y-2">
+                      {principle.notes.map((note) => (
                         <li
                           key={note}
-                          className="flex items-start gap-2 text-[11.5px] text-zinc-600 leading-snug"
+                          className="flex items-start gap-2 text-xs text-zinc-600 leading-relaxed"
                         >
                           <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                          <span className="line-clamp-2">{note}</span>
+                          <span>{note}</span>
                         </li>
                       ))}
                     </ul>

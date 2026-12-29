@@ -381,16 +381,16 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
           </button>
         </div>
 
-        {/* Mobile Centered Infinite Stack Skema Card (Kiri & Kanan, Swipeable) */}
+        {/* Mobile Centered Infinite Stack Skema Card (Kiri & Kanan, Swipeable, Konten Tuntas) */}
         <div className="lg:hidden">
           <MobileInfiniteStack
             items={cms.licenseTiers}
-            cardWidthClass="w-[78vw] max-w-[320px]"
-            stageHeightClass="h-[430px]"
+            cardWidthClass="w-[80vw] max-w-[330px]"
+            autoHeight
             renderCard={(tier) => {
               const Icon = licenseIconMap[tier.icon];
               return (
-                <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
+                <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between gap-4 shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-10 h-10 rounded-2xl bg-[#F4F4F2] border border-zinc-200/80 text-emerald-700 flex items-center justify-center">
@@ -407,22 +407,22 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
                     <p className="text-xs font-semibold text-emerald-700 mb-2.5">
                       {tier.tagline}
                     </p>
-                    <p className="text-xs text-zinc-600 leading-relaxed line-clamp-3">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
                       {tier.description}
                     </p>
                   </div>
 
                   <div className="pt-3.5 border-t border-zinc-100">
-                    <ul className="space-y-1.5">
-                      {tier.highlights.slice(0, 4).map((item) => (
+                    <ul className="space-y-2">
+                      {tier.highlights.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2 text-[11.5px] text-zinc-700 leading-snug"
+                          className="flex items-start gap-2 text-xs text-zinc-700 leading-relaxed"
                         >
-                          <span className="mt-0.5 w-3.5 h-3.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Check className="w-2 h-2" strokeWidth={3} />
+                          <span className="mt-0.5 w-4 h-4 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                            <Check className="w-2.5 h-2.5" strokeWidth={2.8} />
                           </span>
-                          <span className="line-clamp-2">{item}</span>
+                          <span>{item}</span>
                         </li>
                       ))}
                     </ul>

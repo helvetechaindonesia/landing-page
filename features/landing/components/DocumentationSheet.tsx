@@ -77,8 +77,8 @@ export default function DocumentationSheet() {
   const showGenesis = filter === "semua" || filter === "genesis";
 
   return (
-    <div className="space-y-10 md:space-y-14">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 md:gap-6 pb-6 border-b border-zinc-200/80">
+    <div className="space-y-5 md:space-y-14">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-6 pb-4 md:pb-6 border-b border-zinc-200/80">
         <div className="space-y-2 max-w-2xl">
           <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-zinc-900">
             Perpustakaan{" "}
@@ -180,12 +180,12 @@ export default function DocumentationSheet() {
       </div>
 
       {showDocs && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+        <section className="space-y-3.5 md:space-y-4">
+          <div className="flex items-start md:items-center justify-between gap-4 px-1">
+            <h3 className="font-mono text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em] md:tracking-[0.18em] text-zinc-500 leading-snug max-w-[68%] md:max-w-none">
               Publikasi, Panduan Produk &amp; Pembayaran
             </h3>
-            <span className="font-mono text-[11px] text-zinc-400">
+            <span className="font-mono text-[10px] md:text-[11px] text-zinc-400 whitespace-nowrap shrink-0 pt-0.5 md:pt-0">
               {filteredDocs.length} DOKUMEN
             </span>
           </div>
@@ -288,10 +288,10 @@ export default function DocumentationSheet() {
       )}
 
       {showGenesis && (
-        <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-            <div className="space-y-1 max-w-2xl">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+        <section className="space-y-3.5 md:space-y-4">
+          <div className="flex items-start sm:items-end justify-between gap-4 px-1">
+            <div className="space-y-1 max-w-[70%] sm:max-w-2xl">
+              <h3 className="font-mono text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em] md:tracking-[0.18em] text-emerald-700 leading-snug">
                 Rekam Jejak Karya &amp; Mitra Pilot (Genesis)
               </h3>
               {/* Hidden on mobile per Poin 5b; untouched on desktop */}
@@ -301,7 +301,7 @@ export default function DocumentationSheet() {
                 langsung.
               </p>
             </div>
-            <span className="font-mono text-[11px] text-zinc-400 shrink-0">
+            <span className="font-mono text-[10px] md:text-[11px] text-zinc-400 whitespace-nowrap shrink-0 pt-0.5 sm:pt-0">
               {filteredGenesis.length} KARYA
             </span>
           </div>

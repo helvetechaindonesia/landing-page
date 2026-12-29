@@ -8,6 +8,7 @@ interface MobileInfiniteStackProps<T> {
   onChangeStep?: (nextStep: number) => void;
   cardWidthClass?: string;
   stageHeightClass?: string;
+  autoHeight?: boolean;
   renderCard: (item: T, meta: { isActive: boolean; index: number; offset: number }) => React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export default function MobileInfiniteStack<T>({
   onChangeStep,
   cardWidthClass = "w-[76vw] max-w-[310px]",
   stageHeightClass = "h-[430px]",
+  autoHeight = false,
   renderCard,
 }: MobileInfiniteStackProps<T>) {
   const [internalStep, setInternalStep] = useState(0);
@@ -83,12 +85,27 @@ export default function MobileInfiniteStack<T>({
   return (
     <div className="space-y-4">
       <div
-        className={`relative -mx-6 sm:-mx-10 ${stageHeightClass} flex items-center justify-center overflow-hidden select-none touch-pan-y`}
+        className={`relative -mx-6 sm:-mx-10 ${
+          autoHeight ? "py-4" : stageHeightClass
+        } flex items-center justify-center overflow-x-clip overflow-y-visible select-none touch-pan-y`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
       >
+        {autoHeight && (
+          <div
+            aria-hidden="true"
+            className={`grid grid-cols-1 invisible pointer-events-none select-none ${cardWidthClass}`}
+          >
+            {items.map((item, idx) => (
+              <div key={idx} className="col-start-1 row-start-1 w-full">
+                {renderCard(item, { isActive: false, index: idx, offset: 0 })}
+              </div>
+            ))}
+          </div>
+        )}
+
         {VISIBLE_OFFSETS.map((offset) => {
           const slot = currentStep + offset;
           const idx = ((slot % total) + total) % total;
@@ -148,7 +165,9 @@ export default function MobileInfiniteStack<T>({
                   setStep(slot);
                 }
               }}
-              className={`will-change-transform absolute ${cardWidthClass} h-full flex items-center justify-center ${
+              className={`will-change-transform absolute ${
+                autoHeight ? "inset-y-4" : "h-full"
+              } ${cardWidthClass} flex items-center justify-center ${
                 isDragging
                   ? "transition-none"
                   : "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"

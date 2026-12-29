@@ -120,18 +120,18 @@ export default function Home() {
       </div>
 
       <section className="flex-1 flex flex-col items-center justify-start min-h-0 w-full text-center relative pb-[70px] md:pb-0">
-        <div className="ref-copy-block relative z-20 w-full max-w-4xl mx-auto px-5 sm:px-8 pt-6 sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
+        <div className="ref-copy-block relative z-20 w-full max-w-[330px] sm:max-w-4xl mx-auto px-4 sm:px-8 pt-[6.5vh] sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
           <h1
             data-reveal="copy"
-            className="flex flex-col items-center text-zinc-900 mb-3 lg:mb-3.5"
+            className="flex flex-col items-center text-zinc-900 mb-2.5 sm:mb-3 lg:mb-3.5"
           >
-            <span className="text-[clamp(1.02rem,min(1.85vw,2.55vh),1.7rem)] font-light tracking-[-0.015em] text-zinc-500 leading-snug">
+            <span className="whitespace-nowrap text-[clamp(0.75rem,3.6vw,0.95rem)] sm:text-[clamp(1.05rem,min(1.85vw,2.55vh),1.7rem)] font-light tracking-[-0.015em] text-zinc-500 leading-snug">
               {cms.hero.headlineSetupPrefix}{" "}
               <span className="font-medium text-zinc-800">
                 {cms.hero.headlineSetupHighlight}
               </span>
             </span>
-            <span className="mt-1 text-[clamp(2.25rem,min(4.5vw,6.4vh),4.55rem)] leading-[1.02] tracking-[-0.04em]">
+            <span className="mt-1 whitespace-nowrap text-[clamp(1.42rem,6.6vw,1.9rem)] sm:text-[clamp(2.35rem,min(4.5vw,6.4vh),4.55rem)] leading-[1.02] tracking-[-0.04em]">
               <span className="font-bold text-zinc-900">
                 {cms.hero.headlineActionPrefix}{" "}
               </span>
@@ -143,16 +143,16 @@ export default function Home() {
 
           <p
             data-reveal="copy"
-            className="text-xs sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[740px] text-balance font-normal"
+            className="text-[11px] sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[290px] sm:max-w-[740px] text-balance font-normal"
           >
             {cms.hero.subtitle}
           </p>
 
-          <div data-reveal="cta" className="mt-5 lg:mt-6">
+          <div data-reveal="cta" className="mt-4 sm:mt-5 lg:mt-6">
             <button
               type="button"
               onClick={() => openTab("produk")}
-              className="group inline-flex items-center gap-2.5 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-sm sm:text-[15px] font-semibold tracking-wide transition-all duration-300 shadow-[0_16px_36px_-14px_rgba(24,24,27,0.55)] hover:shadow-[0_18px_38px_-12px_rgba(5,150,105,0.48)] hover:-translate-y-0.5 cursor-pointer"
+              className="group inline-flex items-center gap-2.5 px-7 sm:px-9 py-3 sm:py-4 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-[13px] sm:text-[15px] font-semibold tracking-wide transition-all duration-300 shadow-[0_16px_36px_-14px_rgba(24,24,27,0.55)] hover:shadow-[0_18px_38px_-12px_rgba(5,150,105,0.48)] hover:-translate-y-0.5 cursor-pointer"
             >
               <span>{cms.hero.ctaLabel}</span>
               <ArrowUpRight className="w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -162,16 +162,16 @@ export default function Home() {
 
         <div
           data-reveal="photo"
-          className="relative flex-1 min-h-[190px] lg:flex-none lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-2 lg:mt-auto flex items-end justify-center pointer-events-none overflow-hidden lg:overflow-visible"
+          className="absolute inset-x-0 bottom-[62px] md:relative md:bottom-auto lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-0 md:mt-2 lg:mt-auto flex items-end justify-center pointer-events-none overflow-hidden lg:overflow-visible"
         >
-          <div className="relative w-[132vw] h-full max-h-[380px] sm:w-[92vw] sm:h-[380px] lg:w-[min(78vw,1100px)] lg:h-[58vh] lg:max-h-[600px] shrink-0 flex items-end justify-center -mb-1">
+          <div className="relative w-[245vw] h-[62vh] min-h-[380px] max-h-[560px] md:w-[92vw] md:h-[380px] md:min-h-0 md:max-h-none lg:w-[min(78vw,1100px)] lg:h-[58vh] lg:max-h-[600px] shrink-0 flex items-end justify-center -mb-1">
             <Image
               src={cms.hero.heroImage}
               alt="Perancangan sistem digital khusus dengan presisi tinggi oleh Helvetecha"
               fill
               priority
               unoptimized={cms.hero.heroImage.startsWith("/uploads/")}
-              sizes="(max-width: 768px) 132vw, (max-width: 1440px) 80vw, 1100px"
+              sizes="(max-width: 768px) 245vw, (max-width: 1440px) 80vw, 1100px"
               className="object-contain object-bottom select-none pointer-events-none"
             />
           </div>

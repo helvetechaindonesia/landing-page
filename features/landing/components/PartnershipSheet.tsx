@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -17,6 +17,13 @@ export default function PartnershipSheet() {
   const { cms } = useSiteCMS();
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [partnerStep, setPartnerStep] = useState(0);
+  const [partnerDragX, setPartnerDragX] = useState(0);
+  const [isPartnerDragging, setIsPartnerDragging] = useState(false);
+
+  const partnerTouchStartX = useRef(0);
+  const partnerTouchStartY = useRef(0);
+  const partnerAxisLock = useRef<"x" | "y" | null>(null);
+  const partnerDidSwipe = useRef(false);
 
   const steps = cms.workflowSteps;
   const partners = cms.partners;
@@ -33,6 +40,47 @@ export default function PartnershipSheet() {
   const nextPartner = () => setPartnerStep((s) => s + 1);
   const partnerOffsets = [-2, -1, 0, 1, 2];
 
+  const handlePartnerTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    partnerTouchStartX.current = e.touches[0].clientX;
+    partnerTouchStartY.current = e.touches[0].clientY;
+    partnerAxisLock.current = null;
+    partnerDidSwipe.current = false;
+    setIsPartnerDragging(true);
+  };
+
+  const handlePartnerTouchMove = (e: React.TouchEvent) => {
+    if (!isPartnerDragging || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - partnerTouchStartX.current;
+    const dy = e.touches[0].clientY - partnerTouchStartY.current;
+
+    if (partnerAxisLock.current === null) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        partnerAxisLock.current = "x";
+      } else if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) {
+        partnerAxisLock.current = "y";
+      }
+    }
+
+    if (partnerAxisLock.current === "x") {
+      if (Math.abs(dx) > 10) partnerDidSwipe.current = true;
+      setPartnerDragX(Math.max(-140, Math.min(140, dx)));
+    }
+  };
+
+  const handlePartnerTouchEnd = () => {
+    if (partnerAxisLock.current === "x") {
+      if (partnerDragX <= -36) {
+        nextPartner();
+      } else if (partnerDragX >= 36) {
+        prevPartner();
+      }
+    }
+    partnerAxisLock.current = null;
+    setIsPartnerDragging(false);
+    setPartnerDragX(0);
+  };
+
   return (
     <div className="space-y-12 sm:space-y-14">
       <section className="space-y-6 md:space-y-8">
@@ -46,14 +94,14 @@ export default function PartnershipSheet() {
           </p>
         </div>
 
-        {/* MOBILE ONLY: Alur Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan) */}
+        {/* MOBILE ONLY: Alur Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan, Konten Tuntas) */}
         <div className="md:hidden">
           <MobileInfiniteStack
             items={steps}
-            cardWidthClass="w-[80vw] max-w-[330px]"
-            stageHeightClass="h-[430px]"
+            cardWidthClass="w-[82vw] max-w-[335px]"
+            autoHeight
             renderCard={(flow) => (
-              <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
+              <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between gap-4 shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="w-11 h-11 rounded-full bg-emerald-600 text-white font-mono text-sm font-bold flex items-center justify-center shadow-[0_10px_22px_-8px_rgba(5,150,105,0.55)]">
@@ -74,7 +122,7 @@ export default function PartnershipSheet() {
                 </div>
 
                 <div className="pt-3.5 border-t border-zinc-100">
-                  <p className="text-[11.5px] text-zinc-500 leading-relaxed line-clamp-4">
+                  <p className="text-xs text-zinc-500 leading-relaxed">
                     {flow.detailSecondary}
                   </p>
                 </div>
@@ -219,8 +267,12 @@ export default function PartnershipSheet() {
         </div>
 
         <div
-          className="relative w-full h-60 flex items-center justify-center overflow-hidden select-none"
+          className="relative w-full h-60 flex items-center justify-center overflow-hidden select-none touch-pan-y"
           style={{ minHeight: "230px" }}
+          onTouchStart={handlePartnerTouchStart}
+          onTouchMove={handlePartnerTouchMove}
+          onTouchEnd={handlePartnerTouchEnd}
+          onTouchCancel={handlePartnerTouchEnd}
         >
           {partnerOffsets.map((offset) => {
             const slot = partnerStep + offset;
@@ -228,7 +280,8 @@ export default function PartnershipSheet() {
             const partner = partners[idx];
             const abs = Math.abs(offset);
 
-            const translateX = offset * 175;
+            const dragFactor = abs === 0 ? 1 : abs === 1 ? 0.72 : 0.45;
+            const translateX = offset * 175 + Math.round(partnerDragX * dragFactor);
             const scale = abs === 0 ? 1 : abs === 1 ? 0.8 : 0.62;
             const opacity = abs === 0 ? 1 : abs === 1 ? 0.58 : 0.22;
             const zIndex = 30 - abs * 10;
@@ -237,9 +290,16 @@ export default function PartnershipSheet() {
               <button
                 key={slot}
                 type="button"
-                onClick={() => setPartnerStep(slot)}
+                onClick={() => {
+                  if (partnerDidSwipe.current) return;
+                  setPartnerStep(slot);
+                }}
                 aria-label={`Lihat mitra ${partner.name}`}
-                className="will-change-transform absolute flex flex-col items-center gap-3 cursor-pointer focus:outline-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className={`will-change-transform absolute flex flex-col items-center gap-3 cursor-pointer focus:outline-none ${
+                  isPartnerDragging
+                    ? "transition-none"
+                    : "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                }`}
                 style={{
                   transform: `translate3d(${translateX}px, 0, 0) scale(${scale})`,
                   opacity,
