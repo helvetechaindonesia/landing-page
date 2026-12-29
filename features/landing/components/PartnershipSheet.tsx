@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
+import MobileInfiniteStack from "./MobileInfiniteStack";
 
 export default function PartnershipSheet() {
   const { cms } = useSiteCMS();
@@ -33,117 +35,158 @@ export default function PartnershipSheet() {
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      <section className="space-y-8">
+      <section className="space-y-6 md:space-y-8">
         <div className="text-center space-y-1.5">
           <h2 className="text-xl sm:text-2xl tracking-[-0.025em] text-zinc-900">
             <span className="font-light text-zinc-500">Alur </span>
             <span className="font-bold text-zinc-900">Kemitraan</span>
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500">
+          <p className="hidden md:block text-xs sm:text-sm text-zinc-500">
             Klik setiap tahapan di bawah untuk melihat detail proses kerja kami.
           </p>
         </div>
 
-        <div className="w-full overflow-x-auto pb-2">
-          <div className="min-w-[640px] max-w-4xl mx-auto flex items-start justify-between px-2">
-            {steps.map((flow, idx) => {
-              const isActive = idx === activeStepIdx;
-              const isPast = idx < activeStepIdx;
-              return (
-                <div
-                  key={flow.step}
-                  className="flex items-start flex-1 last:flex-none"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveStepIdx(idx)}
-                    className="group flex flex-col items-center gap-2.5 cursor-pointer focus:outline-none w-24 sm:w-28 shrink-0"
-                  >
-                    <span
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-mono text-sm sm:text-base font-bold transition-all duration-300 border ${
-                        isActive
-                          ? "bg-emerald-600 border-emerald-600 text-white shadow-[0_12px_28px_-8px_rgba(5,150,105,0.55)] scale-105"
-                          : isPast
-                            ? "bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100"
-                            : "bg-white border-zinc-300 text-zinc-700 group-hover:border-emerald-500 group-hover:text-emerald-700"
-                      }`}
-                    >
+        {/* MOBILE ONLY: Alur Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan) */}
+        <div className="md:hidden">
+          <MobileInfiniteStack
+            items={steps}
+            cardWidthClass="w-[80vw] max-w-[330px]"
+            stageHeightClass="h-[430px]"
+            renderCard={(flow) => (
+              <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="w-11 h-11 rounded-full bg-emerald-600 text-white font-mono text-sm font-bold flex items-center justify-center shadow-[0_10px_22px_-8px_rgba(5,150,105,0.55)]">
                       {flow.step}
                     </span>
-                    <span
-                      className={`text-[11px] sm:text-xs font-semibold text-center leading-tight transition-colors ${
-                        isActive
-                          ? "text-zinc-900"
-                          : "text-zinc-500 group-hover:text-zinc-800"
-                      }`}
-                    >
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
                       {flow.title}
                     </span>
-                  </button>
+                  </div>
 
-                  {idx < steps.length - 1 && (
-                    <div
-                      aria-hidden="true"
-                      className="flex-1 h-12 sm:h-14 flex items-center justify-center px-2"
-                    >
-                      <svg
-                        viewBox="0 0 80 16"
-                        fill="none"
-                        className={`w-full max-w-[72px] h-4 transition-colors duration-300 ${
-                          isPast ? "text-emerald-600" : "text-zinc-300"
-                        }`}
-                      >
-                        <line
-                          x1="2"
-                          y1="8"
-                          x2="72"
-                          y2="8"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M66 3.5L73 8L66 12.5"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                  )}
+                  <h3 className="text-xl font-bold tracking-[-0.03em] text-zinc-900 leading-snug">
+                    {flow.headline}
+                  </h3>
+
+                  <p className="text-xs text-zinc-700 leading-relaxed">
+                    {flow.detailPrimary}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="pt-3.5 border-t border-zinc-100">
+                  <p className="text-[11.5px] text-zinc-500 leading-relaxed line-clamp-4">
+                    {flow.detailSecondary}
+                  </p>
+                </div>
+              </article>
+            )}
+          />
         </div>
 
-        <div className="max-w-5xl mx-auto space-y-5 pt-2">
-          <div className="space-y-1.5">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
-              Tahap {activeStep.step} · {activeStep.title}
-            </span>
-            <h3 className="text-2xl sm:text-4xl font-bold tracking-[-0.035em] text-zinc-900 leading-tight">
-              {activeStep.headline}
-            </h3>
+        {/* DESKTOP ONLY: Original Connected Stepper + Detail Cards (100% Untouched) */}
+        <div className="hidden md:block space-y-8">
+          <div className="w-full overflow-x-auto pb-2">
+            <div className="min-w-[640px] max-w-4xl mx-auto flex items-start justify-between px-2">
+              {steps.map((flow, idx) => {
+                const isActive = idx === activeStepIdx;
+                const isPast = idx < activeStepIdx;
+                return (
+                  <div
+                    key={flow.step}
+                    className="flex items-start flex-1 last:flex-none"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveStepIdx(idx)}
+                      className="group flex flex-col items-center gap-2.5 cursor-pointer focus:outline-none w-24 sm:w-28 shrink-0"
+                    >
+                      <span
+                        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-mono text-sm sm:text-base font-bold transition-all duration-300 border ${
+                          isActive
+                            ? "bg-emerald-600 border-emerald-600 text-white shadow-[0_12px_28px_-8px_rgba(5,150,105,0.55)] scale-105"
+                            : isPast
+                              ? "bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                              : "bg-white border-zinc-300 text-zinc-700 group-hover:border-emerald-500 group-hover:text-emerald-700"
+                        }`}
+                      >
+                        {flow.step}
+                      </span>
+                      <span
+                        className={`text-[11px] sm:text-xs font-semibold text-center leading-tight transition-colors ${
+                          isActive
+                            ? "text-zinc-900"
+                            : "text-zinc-500 group-hover:text-zinc-800"
+                        }`}
+                      >
+                        {flow.title}
+                      </span>
+                    </button>
+
+                    {idx < steps.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="flex-1 h-12 sm:h-14 flex items-center justify-center px-2"
+                      >
+                        <svg
+                          viewBox="0 0 80 16"
+                          fill="none"
+                          className={`w-full max-w-[72px] h-4 transition-colors duration-300 ${
+                            isPast ? "text-emerald-600" : "text-zinc-300"
+                          }`}
+                        >
+                          <line
+                            x1="2"
+                            y1="8"
+                            x2="72"
+                            y2="8"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            d="M66 3.5L73 8L66 12.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-6 sm:p-8 shadow-[0_8px_24px_-14px_rgba(24,24,27,0.08)]">
-              <p className="text-sm sm:text-base text-zinc-700 leading-relaxed">
-                {activeStep.detailPrimary}
-              </p>
+          <div className="max-w-5xl mx-auto space-y-5 pt-2">
+            <div className="space-y-1.5">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                Tahap {activeStep.step} · {activeStep.title}
+              </span>
+              <h3 className="text-2xl sm:text-4xl font-bold tracking-[-0.035em] text-zinc-900 leading-tight">
+                {activeStep.headline}
+              </h3>
             </div>
 
-            <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-6 sm:p-8 shadow-[0_8px_24px_-14px_rgba(24,24,27,0.08)]">
-              <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-                {activeStep.detailSecondary}
-              </p>
+            <div className="grid grid-cols-1 gap-4">
+              <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-6 sm:p-8 shadow-[0_8px_24px_-14px_rgba(24,24,27,0.08)]">
+                <p className="text-sm sm:text-base text-zinc-700 leading-relaxed">
+                  {activeStep.detailPrimary}
+                </p>
+              </div>
+
+              <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-6 sm:p-8 shadow-[0_8px_24px_-14px_rgba(24,24,27,0.08)]">
+                <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                  {activeStep.detailSecondary}
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* ==================== DAFTAR MITRA & KOLABORATOR (TETAP + SUPPORT LOGO POIN 8) ==================== */}
       <section className="max-w-5xl mx-auto pt-8 border-t border-zinc-200/90 space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -204,19 +247,30 @@ export default function PartnershipSheet() {
                 }}
               >
                 <div
-                  className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white flex flex-col items-center justify-center transition-colors duration-300 ${
+                  className={`relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white flex flex-col items-center justify-center overflow-hidden transition-colors duration-300 ${
                     abs === 0
                       ? "border-2 border-emerald-600 shadow-[0_20px_44px_-16px_rgba(5,150,105,0.28)]"
                       : "border border-zinc-200 shadow-sm"
                   }`}
                 >
-                  <span
-                    className={`text-3xl sm:text-4xl font-black tracking-tight ${
-                      abs === 0 ? "text-emerald-700" : "text-zinc-700"
-                    }`}
-                  >
-                    {partner.name.charAt(0)}
-                  </span>
+                  {partner.logoUrl ? (
+                    <Image
+                      src={partner.logoUrl}
+                      alt={partner.name}
+                      fill
+                      unoptimized
+                      sizes="128px"
+                      className="object-contain p-4 select-none pointer-events-none"
+                    />
+                  ) : (
+                    <span
+                      className={`text-3xl sm:text-4xl font-black tracking-tight ${
+                        abs === 0 ? "text-emerald-700" : "text-zinc-700"
+                      }`}
+                    >
+                      {partner.name.charAt(0)}
+                    </span>
+                  )}
                 </div>
 
                 <div className="text-center">
@@ -233,23 +287,24 @@ export default function PartnershipSheet() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto rounded-[2rem] bg-zinc-900 p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-8 shadow-[0_24px_56px_-20px_rgba(24,24,27,0.4)]">
+      {/* ==================== CTA CARD (RINGKAS DI MOBILE, UTUH DI DESKTOP) ==================== */}
+      <section className="max-w-5xl mx-auto rounded-[1.75rem] sm:rounded-[2rem] bg-zinc-900 p-6 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8 shadow-[0_24px_56px_-20px_rgba(24,24,27,0.4)]">
         <div className="space-y-2.5 max-w-xl">
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-tight">
+          <h3 className="text-xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-tight">
             Siap Membangun Sistem Bersama Helvetecha?
           </h3>
-          <p className="text-sm text-zinc-300 leading-relaxed">
+          <p className="hidden md:block text-sm text-zinc-300 leading-relaxed">
             Jadwalkan sesi diskusi awal bersama tim konsultan dan engineer kami
             untuk merancang skema kemitraan yang tepat bagi bisnis Anda.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>Jadilah Partner</span>
@@ -260,7 +315,7 @@ export default function PartnershipSheet() {
             href={emailUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <Mail className="w-4 h-4 shrink-0" />
             <span>Kirim Email</span>

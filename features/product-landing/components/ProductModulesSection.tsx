@@ -22,7 +22,7 @@ export default function ProductModulesSection({
   product,
   profile,
 }: ProductModulesSectionProps) {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [capPage, setCapPage] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);

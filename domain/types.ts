@@ -145,6 +145,7 @@ export interface StrategicPartner {
   code: string;
   name: string;
   sector: string;
+  logoUrl?: string;
 }
 
 export interface HeroCMS {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
+import MobileInfiniteStack from "./MobileInfiniteStack";
 
 const principleIconMap = {
   handshake: Handshake,
@@ -52,7 +53,52 @@ export default function PolicySheet() {
           Prinsip &amp; Etika Kemitraan
         </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* MOBILE ONLY: Prinsip & Etika Kemitraan Stack Card (Infinite, Swipe Kiri-Kanan) */}
+        <div className="md:hidden">
+          <MobileInfiniteStack
+            items={cms.principles}
+            cardWidthClass="w-[80vw] max-w-[330px]"
+            stageHeightClass="h-[440px]"
+            renderCard={(principle) => {
+              const Icon = principleIconMap[principle.icon];
+              return (
+                <article className="h-full tactile-surface rounded-[1.75rem] border border-zinc-200/90 p-6 flex flex-col justify-between gap-4 shadow-[0_22px_50px_-22px_rgba(24,24,27,0.22)]">
+                  <div className="space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center">
+                      <Icon className="w-5 h-5" strokeWidth={1.8} />
+                    </div>
+
+                    <div>
+                      <h4 className="text-lg font-bold tracking-[-0.02em] text-zinc-900 mb-1.5 leading-snug">
+                        {principle.title}
+                      </h4>
+                      <p className="text-xs text-zinc-600 leading-relaxed line-clamp-5">
+                        {principle.content}
+                      </p>
+                    </div>
+                  </div>
+
+                  {principle.notes && principle.notes.length > 0 && (
+                    <ul className="pt-3 border-t border-zinc-100 space-y-1.5">
+                      {principle.notes.slice(0, 3).map((note) => (
+                        <li
+                          key={note}
+                          className="flex items-start gap-2 text-[11.5px] text-zinc-600 leading-snug"
+                        >
+                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                          <span className="line-clamp-2">{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            }}
+          />
+        </div>
+
+        {/* DESKTOP ONLY: 2-Column Principles Grid (100% Untouched) */}
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-5">
           {cms.principles.map((principle) => {
             const Icon = principleIconMap[principle.icon];
             return (
@@ -94,6 +140,7 @@ export default function PolicySheet() {
         </div>
       </div>
 
+      {/* DOKUMEN HUKUM & KEBIJAKAN RESMI (TETAP SAMA) */}
       <div className="space-y-4">
         <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
           Dokumen Hukum &amp; Kebijakan Resmi
@@ -159,24 +206,25 @@ export default function PolicySheet() {
         </div>
       </div>
 
-      <section className="rounded-[2rem] bg-zinc-900 p-8 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-8 shadow-[0_24px_56px_-20px_rgba(24,24,27,0.4)]">
+      {/* CTA CARD (RINGKAS DI MOBILE, UTUH DI DESKTOP) */}
+      <section className="rounded-[1.75rem] sm:rounded-[2rem] bg-zinc-900 p-6 sm:p-10 text-white flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-8 shadow-[0_24px_56px_-20px_rgba(24,24,27,0.4)]">
         <div className="space-y-2 max-w-xl">
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-tight">
+          <h3 className="text-xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-tight">
             Layanan Aduan &amp; Klarifikasi Kebijakan
           </h3>
-          <p className="text-sm text-zinc-300 leading-relaxed">
+          <p className="hidden md:block text-sm text-zinc-300 leading-relaxed">
             Menemukan kendala privasi, pelanggaran hak cipta, atau butuh
             klarifikasi terkait lisensi &amp; ketentuan kami? Sampaikan aduan
             resmi Anda langsung ke tim kami.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
           <a
             href={waComplaintUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
             <span>Ajukan Aduan</span>
@@ -187,7 +235,7 @@ export default function PolicySheet() {
             href={emailComplaintUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <Mail className="w-4 h-4 shrink-0" />
             <span>Aduan via Email</span>

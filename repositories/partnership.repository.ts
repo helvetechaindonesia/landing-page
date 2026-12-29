@@ -62,6 +62,7 @@ export async function listPartners(
     code: row.code,
     name: row.name,
     sector: row.sector,
+    logoUrl: typeof row.logo_url === "string" ? row.logo_url : "",
   }));
 }
 
@@ -78,6 +79,7 @@ export async function syncPartners(
       code: p.code || String(idx + 1).padStart(2, "0"),
       name: p.name,
       sector: p.sector,
+      logo_url: (p.logoUrl || "").trim(),
     }))
   );
 }

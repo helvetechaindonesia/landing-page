@@ -18,6 +18,7 @@ import {
   OFFICE_SIDEBAR_ITEMS,
   type OfficeTab,
 } from "@/features/office/shared/types";
+import OfficeDesktopOnlyNotice from "@/features/office/shared/OfficeDesktopOnlyNotice";
 import TeamWorkspace from "@/features/office/team/TeamWorkspace";
 import { buildMainSiteUrl } from "@/services/product.service";
 import { useSiteCMS } from "@/state/cms-context";
@@ -143,7 +144,9 @@ export default function OfficeShell() {
     activeTab === "product-landing" || activeTab === "email";
 
   return (
-    <div className="min-h-dvh studio-canvas-bg text-zinc-900 flex">
+    <>
+      <OfficeDesktopOnlyNotice />
+      <div className="hidden lg:flex min-h-dvh studio-canvas-bg text-zinc-900">
       {/* Single-Device Auto-Logout Warning Modal (Point 8) */}
       {kickedNotice && (
         <div
@@ -324,5 +327,6 @@ export default function OfficeShell() {
         </main>
       </div>
     </div>
+    </>
   );
 }

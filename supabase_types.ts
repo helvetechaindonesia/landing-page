@@ -227,6 +227,7 @@ export type Database = {
         Row: {
           code: string
           id: string
+          logo_url: string
           name: string
           sector: string
           sort_order: number
@@ -236,6 +237,7 @@ export type Database = {
         Insert: {
           code: string
           id: string
+          logo_url?: string
           name: string
           sector: string
           sort_order?: number
@@ -244,6 +246,7 @@ export type Database = {
         Update: {
           code?: string
           id?: string
+          logo_url?: string
           name?: string
           sector?: string
           sort_order?: number

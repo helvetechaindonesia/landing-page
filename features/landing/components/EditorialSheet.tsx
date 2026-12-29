@@ -183,31 +183,11 @@ export default function EditorialSheet({
           </button>
         </header>
 
-        <div className="md:hidden shrink-0 bg-white/90 border-b border-zinc-200/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item.id === displayTab;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSwitchTab(item.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-zinc-900 text-white"
-                    : "bg-[#F2F2F0] text-zinc-600 border border-zinc-200/80"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
         <div
           ref={scrollRef}
           className="flex-1 overflow-y-auto overflow-x-hidden editorial-scroll"
         >
-          <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12 py-8 sm:py-12 pb-16">
+          <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-12 py-6 sm:py-12 pb-28 md:pb-16">
             {children}
 
             <footer className="mt-14 pt-6 border-t border-zinc-200/80 text-right">

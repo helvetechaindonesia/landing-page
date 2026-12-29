@@ -17,6 +17,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
+import OfficeDesktopOnlyNotice from "@/features/office/shared/OfficeDesktopOnlyNotice";
 import { useSiteCMS } from "@/state/cms-context";
 
 const SAVED_EMAIL_KEY = "hv_office_saved_email";
@@ -329,7 +330,9 @@ export default function OfficeLoginView({
   };
 
   return (
-    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex flex-col justify-between selection:bg-emerald-600 selection:text-white">
+    <>
+      <OfficeDesktopOnlyNotice />
+      <div className="hidden lg:flex relative min-h-dvh lg:h-dvh lg:overflow-hidden studio-canvas-bg text-zinc-900 flex-col justify-between selection:bg-emerald-600 selection:text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -888,5 +891,6 @@ export default function OfficeLoginView({
         </span>
       </footer>
     </div>
+    </>
   );
 }
