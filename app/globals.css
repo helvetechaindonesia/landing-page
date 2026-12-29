@@ -169,6 +169,32 @@
   animation: hvConsultClose 0.2s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
 }
 
+@keyframes hvSheetUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hvSheetDown {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.hv-sheet-up {
+  animation: hvSheetUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hv-sheet-down {
+  animation: hvSheetDown 0.34s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hv-reveal-header,
   .hv-reveal-copy-1,
@@ -177,6 +203,8 @@
   .hv-reveal-photo,
   .hv-consult-open,
   .hv-consult-close,
+  .hv-sheet-up,
+  .hv-sheet-down,
   [data-pl-rise] {
     animation: none !important;
   }

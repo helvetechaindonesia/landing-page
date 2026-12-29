@@ -1,10 +1,16 @@
 "use client";
 
 import { Scale } from "lucide-react";
+import type { SiteCMSData } from "@/domain/types";
 import { useSiteCMS } from "@/state/cms-context";
 
-export default function TermsOfServiceView() {
-  const { cms } = useSiteCMS();
+export default function TermsOfServiceView({
+  initialCms,
+}: {
+  initialCms?: SiteCMSData;
+}) {
+  const { cms: contextCms } = useSiteCMS();
+  const cms = initialCms ?? contextCms;
   const productTitles = cms.products.map((p) => p.title).join(", ");
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { FileCheck2, Mail, MessageCircle } from "lucide-react";
+import type { SiteCMSData } from "@/domain/types";
 import {
   buildGmailUrl,
   buildWaUrl,
@@ -8,8 +9,13 @@ import {
 } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
 
-export default function SlaPolicyView() {
-  const { cms } = useSiteCMS();
+export default function SlaPolicyView({
+  initialCms,
+}: {
+  initialCms?: SiteCMSData;
+}) {
+  const { cms: contextCms } = useSiteCMS();
+  const cms = initialCms ?? contextCms;
   const waComplaintUrl = buildWaUrl(
     cms.brand.waNumber,
     cms.brand.waComplaintTemplate

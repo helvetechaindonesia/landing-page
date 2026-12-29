@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
 import {
   AlertCircle,
   ArrowLeft,
@@ -95,29 +94,8 @@ export default function OfficeLoginView({
       }
     });
 
-    const ctx = gsap.context(() => {
-      if (leftRef.current) {
-        gsap.from(leftRef.current, {
-          y: 18,
-          duration: 0.42,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
-      }
-      if (cardRef.current) {
-        gsap.from(cardRef.current, {
-          y: 26,
-          scale: 0.985,
-          duration: 0.46,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
-      }
-    });
-
     return () => {
       window.cancelAnimationFrame(rafId);
-      ctx.revert();
     };
   }, []);
 

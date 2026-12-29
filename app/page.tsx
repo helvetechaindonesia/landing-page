@@ -37,11 +37,12 @@ const AboutSheet = dynamic(
 );
 
 export default function Home() {
-  const { cms } = useSiteCMS();
+  const { cms, ensureFullCms } = useSiteCMS();
   const [activeSheet, setActiveSheet] = useState<SheetTab | null>(null);
   const [hasOpenedSheet, setHasOpenedSheet] = useState(false);
 
   const prefetchTab = (tab: SheetTab) => {
+    void ensureFullCms();
     void import("@/features/landing/components/EditorialSheet");
     if (tab === "produk") void import("@/features/landing/components/ProductsSheet");
     else if (tab === "partnership") void import("@/features/landing/components/PartnershipSheet");
@@ -51,6 +52,7 @@ export default function Home() {
   };
 
   const openTab = (tab: SheetTab) => {
+    void ensureFullCms();
     setHasOpenedSheet(true);
     setActiveSheet(tab);
   };

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { X } from "lucide-react";
 import { NAV_ITEMS } from "@/domain/defaults";
 import type { SheetTab } from "@/domain/types";
@@ -24,12 +23,13 @@ export default function EditorialSheet({
   const { cms } = useSiteCMS();
   const [closingTab, setClosingTab] = useState<SheetTab | null>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const isClosingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   const displayTab = activeTab ?? closingTab;
   const isMounted = Boolean(displayTab);
+  const isClosing = Boolean(closingTab && !activeTab);
 
   const triggerAnimatedClose = useCallback(() => {
     if (isClosingRef.current || !displayTab) return;
@@ -40,25 +40,27 @@ export default function EditorialSheet({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion || !panelRef.current) {
+    if (prefersReducedMotion) {
       isClosingRef.current = false;
       setClosingTab(null);
       onClose();
       return;
     }
 
-    gsap.to(panelRef.current, {
-      yPercent: 100,
-      duration: 0.36,
-      ease: "power2.in",
-      force3D: true,
-      onComplete: () => {
-        isClosingRef.current = false;
-        setClosingTab(null);
-        onClose();
-      },
-    });
+    closeTimerRef.current = window.setTimeout(() => {
+      isClosingRef.current = false;
+      setClosingTab(null);
+      onClose();
+    }, 340);
   }, [displayTab, onClose]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isMounted) return;
@@ -79,34 +81,13 @@ export default function EditorialSheet({
   }, [isMounted, triggerAnimatedClose]);
 
   useEffect(() => {
-    if (!isMounted || !activeTab) return;
-    isClosingRef.current = false;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const ctx = gsap.context(() => {
-      if (panelRef.current) {
-        gsap.fromTo(
-          panelRef.current,
-          { yPercent: prefersReducedMotion ? 0 : 100, force3D: true },
-          {
-            yPercent: 0,
-            duration: prefersReducedMotion ? 0.01 : 0.52,
-            ease: "power3.out",
-            force3D: true,
-          }
-        );
+    if (activeTab) {
+      isClosingRef.current = false;
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
       }
-    });
-
-    return () => ctx.revert();
-    // Only trigger rise animation when sheet transitions from unmounted -> mounted
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMounted]);
-
-  useEffect(() => {
+    }
     if (scrollRef.current && activeTab) {
       scrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -126,8 +107,9 @@ export default function EditorialSheet({
       }}
     >
       <div
-        ref={panelRef}
-        className="will-change-transform relative w-full h-full bg-[#F7F7F5] rounded-t-[2rem] sm:rounded-t-[2.75rem] border-t border-x border-white/80 shadow-[0_-24px_80px_-16px_rgba(24,24,27,0.28)] flex flex-col overflow-hidden"
+        className={`will-change-transform relative w-full h-full bg-[#F7F7F5] rounded-t-[2rem] sm:rounded-t-[2.75rem] border-t border-x border-white/80 shadow-[0_-24px_80px_-16px_rgba(24,24,27,0.28)] flex flex-col overflow-hidden ${
+          isClosing ? "hv-sheet-down" : "hv-sheet-up"
+        }`}
       >
         <div className="shrink-0 bg-white/95 pt-2.5 pb-1 flex justify-center">
           <div className="w-11 h-1 rounded-full bg-zinc-300/80" />

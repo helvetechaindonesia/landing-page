@@ -5,16 +5,24 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { DEFAULT_CMS_DATA } from "@/domain/defaults";
-import type { SiteCMSData } from "@/domain/types";
+import type { BrandIdentityCMS, HeroCMS, SiteCMSData } from "@/domain/types";
+
+export interface ShellCmsSnapshot {
+  updatedAt: string;
+  brand: BrandIdentityCMS;
+  hero: HeroCMS;
+}
 
 interface CMSContextValue {
   cms: SiteCMSData;
   isHydrated: boolean;
   saving: boolean;
   refreshCms: () => Promise<void>;
+  ensureFullCms: () => Promise<void>;
   saveCms: (
     next: Partial<SiteCMSData>,
     logEntry?: { module: string; summary: string }
@@ -27,20 +35,38 @@ const CMSContext = createContext<CMSContextValue>({
   isHydrated: false,
   saving: false,
   refreshCms: async () => {},
+  ensureFullCms: async () => {},
   saveCms: async () => ({ ok: false }),
   resetCms: async () => ({ ok: false }),
 });
 
 export function CMSProvider({
   initialCms,
+  initialShell,
   children,
 }: {
   initialCms?: SiteCMSData;
+  initialShell?: ShellCmsSnapshot;
   children: React.ReactNode;
 }) {
-  const [cms, setCms] = useState<SiteCMSData>(initialCms ?? DEFAULT_CMS_DATA);
-  const [isHydrated, setIsHydrated] = useState(Boolean(initialCms));
+  const [cms, setCms] = useState<SiteCMSData>(() => {
+    if (initialCms) return initialCms;
+    if (initialShell) {
+      return {
+        ...DEFAULT_CMS_DATA,
+        updatedAt: initialShell.updatedAt,
+        brand: initialShell.brand,
+        hero: initialShell.hero,
+      };
+    }
+    return DEFAULT_CMS_DATA;
+  });
+  const [isHydrated, setIsHydrated] = useState(
+    Boolean(initialCms || initialShell)
+  );
   const [saving, setSaving] = useState(false);
+  const fullLoadedRef = useRef(Boolean(initialCms));
+  const inflightRef = useRef<Promise<void> | null>(null);
 
   const refreshCms = useCallback(async () => {
     try {
@@ -48,6 +74,7 @@ export function CMSProvider({
       if (res.ok) {
         const data = (await res.json()) as SiteCMSData;
         setCms(data);
+        fullLoadedRef.current = true;
       }
     } catch {
       // Fall back gracefully to server-hydrated / default data
@@ -56,13 +83,37 @@ export function CMSProvider({
     }
   }, []);
 
+  const ensureFullCms = useCallback(async () => {
+    if (fullLoadedRef.current) return;
+    if (inflightRef.current) return inflightRef.current;
+
+    const promise = (async () => {
+      try {
+        const res = await fetch("/api/cms");
+        if (res.ok) {
+          const data = (await res.json()) as SiteCMSData;
+          setCms(data);
+          fullLoadedRef.current = true;
+        }
+      } catch {
+        // Keep current hydrated data on transient network errors
+      } finally {
+        inflightRef.current = null;
+        setIsHydrated(true);
+      }
+    })();
+
+    inflightRef.current = promise;
+    return promise;
+  }, []);
+
   useEffect(() => {
-    if (initialCms) return;
+    if (initialCms || initialShell) return;
     const timer = window.setTimeout(() => {
       void refreshCms();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [initialCms, refreshCms]);
+  }, [initialCms, initialShell, refreshCms]);
 
   const saveCms = useCallback(
     async (
@@ -158,7 +209,15 @@ export function CMSProvider({
 
   return (
     <CMSContext.Provider
-      value={{ cms, isHydrated, saving, refreshCms, saveCms, resetCms }}
+      value={{
+        cms,
+        isHydrated,
+        saving,
+        refreshCms,
+        ensureFullCms,
+        saveCms,
+        resetCms,
+      }}
     >
       {children}
     </CMSContext.Provider>

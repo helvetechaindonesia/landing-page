@@ -15,8 +15,21 @@ import { assertOfficePermission } from "@/services/rbac.service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const cookieHeader = request.headers.get("cookie") || "";
+    const hasAuthCookie = /\bsb-[a-z0-9-]+-auth-token/i.test(cookieHeader);
+
+    // Fast path for public/anonymous requests: skip Supabase Auth round-trip completely
+    if (!hasAuthCookie) {
+      const publicData = await getCachedPublicSiteCMS();
+      return NextResponse.json(publicData, {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        },
+      });
+    }
+
     const { supabase } = await createCookieServerClient();
     const {
       data: { user },

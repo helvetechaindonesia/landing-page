@@ -12,16 +12,21 @@ import {
   Scale,
   ShieldCheck,
 } from "lucide-react";
-import type { SheetTab } from "@/domain/types";
+import type { SheetTab, SiteCMSData } from "@/domain/types";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
 
 interface AboutSheetProps {
   onNavigateTab?: (tab: SheetTab) => void;
+  initialCms?: SiteCMSData;
 }
 
-export default function AboutSheet({ onNavigateTab }: AboutSheetProps) {
-  const { cms } = useSiteCMS();
+export default function AboutSheet({
+  onNavigateTab,
+  initialCms,
+}: AboutSheetProps) {
+  const { cms: contextCms } = useSiteCMS();
+  const cms = initialCms ?? contextCms;
   const waUrl = buildWaUrl(cms.brand.waNumber, cms.brand.waConsultTemplate);
   const emailUrl = buildGmailUrl(
     cms.brand.emailAddress,

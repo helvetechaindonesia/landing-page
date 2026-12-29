@@ -1,9 +1,23 @@
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { DEFAULT_CMS_DATA } from "@/domain/defaults";
-import type { SiteCMSData } from "@/domain/types";
+import type { BrandIdentityCMS, HeroCMS, SiteCMSData } from "@/domain/types";
 import { readSiteCMS } from "./cms.service";
 
 export const SITE_CMS_CACHE_TAG = "site-cms";
+
+export interface ShellCmsSnapshot {
+  updatedAt: string;
+  brand: BrandIdentityCMS;
+  hero: HeroCMS;
+}
+
+export function extractShellCms(data: SiteCMSData): ShellCmsSnapshot {
+  return {
+    updatedAt: data.updatedAt,
+    brand: data.brand,
+    hero: data.hero,
+  };
+}
 
 const fetchPublicSiteCMSCached = unstable_cache(
   async (): Promise<SiteCMSData> => {

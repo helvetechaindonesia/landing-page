@@ -1,31 +1,76 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { supabaseBrowser } from "@/database/client";
 import { DB_TABLES } from "@/database/tables";
 import type { SiteCMSData } from "@/domain/types";
-import AboutIdentityEditor from "@/features/office/about/AboutIdentityEditor";
-import AccountWorkspace from "@/features/office/account/AccountWorkspace";
-import DocumentationWorkspace from "@/features/office/documents/DocumentationWorkspace";
-import EmailWorkspace from "@/features/office/email/EmailWorkspace";
-import HeroCMSWorkspace from "@/features/office/hero/HeroCMSWorkspace";
-import PartnershipWorkspace from "@/features/office/partnership/PartnershipWorkspace";
-import PolicyWorkspace from "@/features/office/policy/PolicyWorkspace";
-import ProductLandingCMSWorkspace from "@/features/office/product-landing-cms/ProductLandingCMSWorkspace";
-import ProductsWorkspace from "@/features/office/products/ProductsWorkspace";
 import {
   OFFICE_SIDEBAR_ITEMS,
   type OfficeTab,
 } from "@/features/office/shared/types";
 import OfficeDesktopOnlyNotice from "@/features/office/shared/OfficeDesktopOnlyNotice";
-import TeamWorkspace from "@/features/office/team/TeamWorkspace";
 import { buildMainSiteUrl } from "@/services/product.service";
 import { useSiteCMS } from "@/state/cms-context";
 import { useOfficeSession } from "@/state/use-office-session";
 import OfficeOverview from "./OfficeOverview";
 import OfficeSidebar from "./OfficeSidebar";
 import OfficeTopbar from "./OfficeTopbar";
+
+function WorkspaceLoader() {
+  return (
+    <div className="rounded-[1.5rem] bg-white border border-zinc-200/90 p-8 animate-pulse space-y-4">
+      <div className="h-5 w-48 rounded-lg bg-zinc-200/80" />
+      <div className="h-3 w-80 rounded-lg bg-zinc-100" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div className="h-28 rounded-2xl bg-[#F7F7F5]" />
+        <div className="h-28 rounded-2xl bg-[#F7F7F5]" />
+      </div>
+    </div>
+  );
+}
+
+const AboutIdentityEditor = dynamic(
+  () => import("@/features/office/about/AboutIdentityEditor"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const AccountWorkspace = dynamic(
+  () => import("@/features/office/account/AccountWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const DocumentationWorkspace = dynamic(
+  () => import("@/features/office/documents/DocumentationWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const EmailWorkspace = dynamic(
+  () => import("@/features/office/email/EmailWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const HeroCMSWorkspace = dynamic(
+  () => import("@/features/office/hero/HeroCMSWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const PartnershipWorkspace = dynamic(
+  () => import("@/features/office/partnership/PartnershipWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const PolicyWorkspace = dynamic(
+  () => import("@/features/office/policy/PolicyWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const ProductLandingCMSWorkspace = dynamic(
+  () => import("@/features/office/product-landing-cms/ProductLandingCMSWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const ProductsWorkspace = dynamic(
+  () => import("@/features/office/products/ProductsWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
+const TeamWorkspace = dynamic(
+  () => import("@/features/office/team/TeamWorkspace"),
+  { loading: () => <WorkspaceLoader /> }
+);
 
 export default function OfficeShell() {
   const { cms, saving, refreshCms, saveCms, resetCms } = useSiteCMS();

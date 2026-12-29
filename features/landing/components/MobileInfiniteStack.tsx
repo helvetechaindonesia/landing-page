@@ -117,40 +117,34 @@ export default function MobileInfiniteStack<T>({
           let scale = 1;
           let zIndex = 40;
           let opacity = 1;
-          let brightness = 1;
           let pointerEvents: "auto" | "none" = "auto";
 
           if (offset === -2) {
             baseShiftPercent = -95;
             scale = 0.74;
             zIndex = 20;
-            opacity = 0.35;
-            brightness = 0.88;
+            opacity = 0.3;
             pointerEvents = "none";
           } else if (offset === -1) {
             baseShiftPercent = -60;
             scale = 0.86;
             zIndex = 30;
-            opacity = 0.94;
-            brightness = 0.93;
+            opacity = 0.82;
           } else if (offset === 0) {
             baseShiftPercent = 0;
             scale = 1;
             zIndex = 40;
             opacity = 1;
-            brightness = 1;
           } else if (offset === 1) {
             baseShiftPercent = 60;
             scale = 0.86;
             zIndex = 30;
-            opacity = 0.94;
-            brightness = 0.93;
+            opacity = 0.82;
           } else {
             baseShiftPercent = 95;
             scale = 0.74;
             zIndex = 20;
-            opacity = 0.35;
-            brightness = 0.88;
+            opacity = 0.3;
             pointerEvents = "none";
           }
 
@@ -170,13 +164,12 @@ export default function MobileInfiniteStack<T>({
               } ${cardWidthClass} flex items-center justify-center ${
                 isDragging
                   ? "transition-none"
-                  : "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  : "transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               } ${!isActive && abs === 1 ? "cursor-pointer" : ""}`}
               style={{
                 transform: `translate3d(${translateCss}, 0, 0) scale(${scale})`,
                 zIndex,
                 opacity,
-                filter: brightness < 1 ? `brightness(${brightness})` : undefined,
                 pointerEvents,
               }}
             >
