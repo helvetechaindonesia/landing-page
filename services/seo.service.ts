@@ -105,9 +105,9 @@ export function buildRootMetadata(cms: SiteCMSData): Metadata {
       images: [`${SITE_BASE_URL}/opengraph-image`],
     },
     verification: {
-      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-        ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-        : {}),
+      google:
+        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+        "Jk7ARF6oJZzqQma917ZhAyZOXuCt3wZI0Bvkr2FDlRo",
     },
   };
 }
