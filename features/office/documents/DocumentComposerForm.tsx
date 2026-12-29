@@ -85,7 +85,7 @@ export default function DocumentComposerForm({
         title: newTitle.trim(),
         category: newFormat.trim() || "Studi Kasus",
         desc: newSummary.trim(),
-        image: "/images/proj_aura.png",
+        image: "/images/proj_aura.webp",
         fileUrl: newFileUrl.trim(),
       });
     }

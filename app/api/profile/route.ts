@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedOfficeClient } from "@/database/server";
 import type { OfficeUserProfile } from "@/domain/types";
+import { invalidatePublicSiteCMS } from "@/services/cms-cache.service";
 import { updateCurrentUserProfile } from "@/services/user-management.service";
 
 export async function PATCH(request: Request) {
@@ -22,6 +23,7 @@ export async function PATCH(request: Request) {
 
     const body = (await request.json()) as Partial<OfficeUserProfile>;
     const res = await updateCurrentUserProfile(supabase, user, body);
+    invalidatePublicSiteCMS();
 
     return NextResponse.json({
       ok: true,

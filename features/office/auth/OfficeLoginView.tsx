@@ -349,7 +349,7 @@ export default function OfficeLoginView({
         className="pointer-events-none hidden lg:block fixed bottom-[-1%] left-[-6%] w-[66vw] max-w-[1040px] h-[74vh] max-h-[760px] z-0 select-none"
       >
         <Image
-          src={cms.hero.heroImage || "/images/hero_tailor_transparent.png"}
+          src={cms.hero.heroImage || "/images/hero_tailor_transparent.webp"}
           alt=""
           fill
           priority

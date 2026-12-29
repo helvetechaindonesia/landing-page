@@ -52,9 +52,9 @@ export default function ProductsWorkspace({
         "Penjelasan lengkap keunggulan dan cara kerja product line baru ini.",
       price: "Pasca Konsultasi & Briefing",
       shortPrice: "Custom",
-      image: "/images/banner_safron.png",
+      image: "/images/banner_safron.webp",
       video: "/videos/safron.mp4",
-      poster: "/images/proj_aura.png",
+      poster: "/images/proj_aura.webp",
       icon: "layers",
       features: ["Fitur Utama"],
       specs: [

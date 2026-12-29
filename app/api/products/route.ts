@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listCatalogProducts } from "@/services/cms.service";
+import { getCachedPublicSiteCMS } from "@/services/cms-cache.service";
 import {
   normalizeStandardSpecs,
   resolveLicenseScheme,
@@ -7,12 +7,10 @@ import {
   shouldShowPricingTable,
 } from "@/services/product.service";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
-    const products = await listCatalogProducts();
-    const enriched = products.map((product) => ({
+    const cms = await getCachedPublicSiteCMS();
+    const enriched = cms.products.map((product) => ({
       ...product,
       resolvedLicenseScheme: resolveLicenseScheme(product),
       resolvedProductType: resolveProductType(product),
@@ -22,7 +20,11 @@ export async function GET() {
 
     return NextResponse.json(
       { ok: true, count: enriched.length, data: enriched },
-      { headers: { "Cache-Control": "no-store" } }
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
     );
   } catch (err) {
     return NextResponse.json(

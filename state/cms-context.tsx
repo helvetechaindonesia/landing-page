@@ -7,8 +7,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import { supabaseBrowser } from "@/database/client";
-import { DB_TABLES } from "@/database/tables";
 import { DEFAULT_CMS_DATA } from "@/domain/defaults";
 import type { SiteCMSData } from "@/domain/types";
 
@@ -33,9 +31,15 @@ const CMSContext = createContext<CMSContextValue>({
   resetCms: async () => ({ ok: false }),
 });
 
-export function CMSProvider({ children }: { children: React.ReactNode }) {
-  const [cms, setCms] = useState<SiteCMSData>(DEFAULT_CMS_DATA);
-  const [isHydrated, setIsHydrated] = useState(false);
+export function CMSProvider({
+  initialCms,
+  children,
+}: {
+  initialCms?: SiteCMSData;
+  children: React.ReactNode;
+}) {
+  const [cms, setCms] = useState<SiteCMSData>(initialCms ?? DEFAULT_CMS_DATA);
+  const [isHydrated, setIsHydrated] = useState(Boolean(initialCms));
   const [saving, setSaving] = useState(false);
 
   const refreshCms = useCallback(async () => {
@@ -46,30 +50,17 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
         setCms(data);
       }
     } catch {
-      // Fall back gracefully to defaults if API unavailable
+      // Fall back gracefully to server-hydrated / default data
     } finally {
       setIsHydrated(true);
     }
   }, []);
 
   useEffect(() => {
-    void refreshCms();
-
-    const channel = supabaseBrowser
-      .channel("helvetecha-site-cms-sync")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: DB_TABLES.SITE_SETTINGS },
-        () => {
-          void refreshCms();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      void supabaseBrowser.removeChannel(channel);
-    };
-  }, [refreshCms]);
+    if (!initialCms) {
+      void refreshCms();
+    }
+  }, [initialCms, refreshCms]);
 
   const saveCms = useCallback(
     async (

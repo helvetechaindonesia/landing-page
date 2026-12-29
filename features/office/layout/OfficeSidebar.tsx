@@ -134,7 +134,7 @@ export default function OfficeSidebar({
                   src={activeProfile.avatarUrl}
                   alt={activeProfile.name}
                   fill
-                  unoptimized
+                  unoptimized={activeProfile.avatarUrl.startsWith("/uploads/")}
                   sizes="40px"
                   className="object-cover"
                 />

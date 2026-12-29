@@ -84,3 +84,100 @@
     padding-top: 4.5vh;
   }
 }
+
+/* Lightweight GPU-Composited Entrance Animations (Zero Initial GSAP Bundle) */
+@keyframes hvFadeDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hvFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hvSolidRise {
+  from {
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hv-reveal-header {
+  animation: hvFadeDown 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hv-reveal-copy-1 {
+  animation: hvFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.hv-reveal-copy-2 {
+  animation: hvFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.hv-reveal-cta {
+  animation: hvSolidRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.hv-reveal-photo {
+  animation: hvFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+[data-pl-rise] {
+  animation: hvSolidRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hvConsultOpen {
+  from {
+    transform: translate3d(0, -6px, 0) scale(0.2);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hvConsultClose {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -4px, 0) scale(0.2);
+  }
+}
+
+.hv-consult-open {
+  transform-origin: top right;
+  animation: hvConsultOpen 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.hv-consult-close {
+  transform-origin: top right;
+  animation: hvConsultClose 0.2s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-reveal-header,
+  .hv-reveal-copy-1,
+  .hv-reveal-copy-2,
+  .hv-reveal-cta,
+  .hv-reveal-photo,
+  .hv-consult-open,
+  .hv-consult-close,
+  [data-pl-rise] {
+    animation: none !important;
+  }
+}

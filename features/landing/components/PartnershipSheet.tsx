@@ -318,7 +318,7 @@ export default function PartnershipSheet() {
                       src={partner.logoUrl}
                       alt={partner.name}
                       fill
-                      unoptimized
+                      unoptimized={partner.logoUrl.startsWith("/uploads/")}
                       sizes="128px"
                       className="object-contain p-4 select-none pointer-events-none"
                     />

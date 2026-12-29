@@ -58,7 +58,7 @@ export default function PartnersCarouselEditor({
                     src={partner.logoUrl}
                     alt={partner.name || "Logo Mitra"}
                     fill
-                    unoptimized
+                    unoptimized={partner.logoUrl.startsWith("/uploads/")}
                     sizes="48px"
                     className="object-contain p-1.5"
                   />

@@ -5,6 +5,10 @@ import {
 } from "@/database/server";
 import { DEFAULT_CMS_DATA } from "@/domain/defaults";
 import type { SiteCMSData } from "@/domain/types";
+import {
+  getCachedPublicSiteCMS,
+  invalidatePublicSiteCMS,
+} from "@/services/cms-cache.service";
 import { readSiteCMS, writeSiteCMS } from "@/services/cms.service";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +19,19 @@ export async function GET() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const data = await readSiteCMS(supabase, Boolean(user));
-    return NextResponse.json(data, {
-      headers: { "Cache-Control": "no-store" },
+
+    if (user) {
+      const data = await readSiteCMS(supabase, true);
+      return NextResponse.json(data, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
+
+    const publicData = await getCachedPublicSiteCMS();
+    return NextResponse.json(publicData, {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+      },
     });
   } catch (err) {
     console.error("[GET /api/cms] Supabase error, falling back to defaults:", err);
@@ -46,6 +60,7 @@ export async function POST(request: Request) {
     };
 
     const saved = await writeSiteCMS(body, Boolean(body.reset), supabase);
+    invalidatePublicSiteCMS();
     return NextResponse.json({ ok: true, data: saved });
   } catch (err) {
     return NextResponse.json(

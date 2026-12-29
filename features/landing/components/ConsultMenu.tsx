@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import { useSiteCMS } from "@/state/cms-context";
@@ -17,7 +16,6 @@ export default function ConsultMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
 
   const openMenu = () => {
     setIsMounted(true);
@@ -58,43 +56,9 @@ export default function ConsultMenu() {
   }, [isOpen]);
 
   useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu || !isMounted) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (isOpen) {
-      gsap.killTweensOf(menu);
-      gsap.fromTo(
-        menu,
-        {
-          scale: prefersReducedMotion ? 1 : 0.2,
-          y: prefersReducedMotion ? 0 : -6,
-          transformOrigin: "top right",
-          force3D: true,
-        },
-        {
-          scale: 1,
-          y: 0,
-          duration: prefersReducedMotion ? 0.01 : 0.44,
-          ease: "back.out(1.45)",
-          force3D: true,
-        }
-      );
-    } else {
-      gsap.killTweensOf(menu);
-      gsap.to(menu, {
-        scale: prefersReducedMotion ? 1 : 0.2,
-        y: prefersReducedMotion ? 0 : -4,
-        transformOrigin: "top right",
-        duration: prefersReducedMotion ? 0.01 : 0.22,
-        ease: "power2.in",
-        force3D: true,
-        onComplete: () => setIsMounted(false),
-      });
-    }
+    if (isOpen || !isMounted) return;
+    const timer = window.setTimeout(() => setIsMounted(false), 210);
+    return () => window.clearTimeout(timer);
   }, [isOpen, isMounted]);
 
   return (
@@ -123,9 +87,10 @@ export default function ConsultMenu() {
 
       {isMounted && (
         <div
-          ref={menuRef}
           role="menu"
-          className="will-change-transform absolute top-[calc(100%+0.75rem)] right-0 z-50 w-64 rounded-[1.5rem] bg-white border border-zinc-200 p-2 shadow-[0_24px_60px_-16px_rgba(24,24,27,0.22),0_4px_14px_-4px_rgba(5,150,105,0.12)]"
+          className={`will-change-transform absolute top-[calc(100%+0.75rem)] right-0 z-50 w-64 rounded-[1.5rem] bg-white border border-zinc-200 p-2 shadow-[0_24px_60px_-16px_rgba(24,24,27,0.22),0_4px_14px_-4px_rgba(5,150,105,0.12)] ${
+            isOpen ? "hv-consult-open" : "hv-consult-close pointer-events-none"
+          }`}
         >
           <div className="px-3 pt-2 pb-2 border-b border-zinc-100 flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">

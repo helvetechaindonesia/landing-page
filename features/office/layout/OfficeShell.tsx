@@ -72,12 +72,19 @@ export default function OfficeShell() {
     void loadUnread();
 
     const channel = supabaseBrowser
-      .channel("helvetecha-office-unread-counter")
+      .channel("helvetecha-office-live-sync")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: DB_TABLES.OFFICE_EMAILS },
         () => {
           void loadUnread();
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: DB_TABLES.SITE_SETTINGS },
+        () => {
+          void refreshCms();
         }
       )
       .subscribe();

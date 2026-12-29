@@ -133,7 +133,7 @@ export default function ProductVideoCard({
         loop
         muted={!isActive || isMuted}
         playsInline
-        preload={isActive ? "auto" : "metadata"}
+        preload="none"
         className="w-full h-full object-cover select-none pointer-events-none"
       />
 

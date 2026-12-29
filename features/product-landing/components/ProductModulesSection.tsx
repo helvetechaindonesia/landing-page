@@ -87,7 +87,7 @@ export default function ProductModulesSection({
             loop
             muted={isMuted}
             playsInline
-            preload="auto"
+            preload="none"
             className="w-full h-full object-cover select-none pointer-events-none"
           />
 

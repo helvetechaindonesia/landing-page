@@ -357,7 +357,7 @@ export default function ProductCatalogEditor({
                   onUpdateProduct(activeProduct.id, { image: e.target.value })
                 }
                 className={inputClass}
-                placeholder="/images/banner_safron.png"
+                placeholder="/images/banner_safron.webp"
               />
               <div className="relative w-full aspect-[16/9] rounded-xl bg-white border border-zinc-200/80 overflow-hidden">
                 {activeProduct.image ? (

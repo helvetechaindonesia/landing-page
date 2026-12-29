@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import type { SiteCMSData } from "@/domain/types";
 import { buildGmailUrl, buildWaUrl } from "@/services/contact.service";
 import {
   buildMainSiteUrl,
@@ -24,30 +23,20 @@ import ProductPricingSection from "./ProductPricingSection";
 
 interface ProductLineLandingProps {
   slug: string;
+  initialCms?: SiteCMSData;
 }
 
-export default function ProductLineLanding({ slug }: ProductLineLandingProps) {
-  const { cms } = useSiteCMS();
-  const pageRef = useRef<HTMLDivElement>(null);
+export default function ProductLineLanding({
+  slug,
+  initialCms,
+}: ProductLineLandingProps) {
+  const { cms: contextCms } = useSiteCMS();
+  const cms = initialCms ?? contextCms;
 
   const normalizedSlug = slug.toLowerCase();
   const product = cms.products.find(
     (p) => p.id.toLowerCase() === normalizedSlug
   );
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from("[data-pl-rise]", {
-        y: 22,
-        duration: 0.48,
-        stagger: 0.06,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, [normalizedSlug]);
 
   const handleBackToMain = () => {
     window.location.assign(buildMainSiteUrl());
@@ -84,10 +73,7 @@ export default function ProductLineLanding({ slug }: ProductLineLandingProps) {
   );
 
   return (
-    <div
-      ref={pageRef}
-      className="min-h-dvh studio-canvas-bg text-zinc-900 selection:bg-emerald-600 selection:text-white"
-    >
+    <div className="min-h-dvh studio-canvas-bg text-zinc-900 selection:bg-emerald-600 selection:text-white">
       <ProductLandingHeader
         brand={cms.brand}
         productTitle={product.title}

@@ -82,9 +82,9 @@ export const DEFAULT_PRODUCTS: DigitalProduct[] = [
       "Signature product Helvetecha tanpa bentuk baku. Dirancang sebagai 'super tool' yang sepenuhnya mengikuti anatomi operasional bisnis Anda—rate card baru disusun setelah sesi konsultasi dan briefing selesai.",
     price: "Pasca Konsultasi & Briefing",
     shortPrice: "By Briefing",
-    image: "/images/banner_safron.png",
+    image: "/images/banner_safron.webp",
     video: "/videos/safron.mp4",
-    poster: "/images/proj_aura.png",
+    poster: "/images/proj_aura.webp",
     icon: "layers",
     features: [
       "Signature Product Helvetecha",
@@ -111,9 +111,9 @@ export const DEFAULT_PRODUCTS: DigitalProduct[] = [
       "Lini produk SaaS murni dari Helvetecha yang dirancang khusus untuk menyederhanakan tata kelola akademik, administrasi, dan operasional lembaga pendidikan secara modern dan terstruktur.",
     price: "Skema SaaS Ordo",
     shortPrice: "SaaS",
-    image: "/images/banner_anise.png",
+    image: "/images/banner_anise.webp",
     video: "/videos/anise.mp4",
-    poster: "/images/prod_dashboard.png",
+    poster: "/images/prod_dashboard.webp",
     icon: "zap",
     features: [
       "SaaS Murni Siap Pakai",
@@ -140,9 +140,9 @@ export const DEFAULT_PRODUCTS: DigitalProduct[] = [
       "Lini produk POS berbasis SaaS murni untuk mempercepat transaksi, pencatatan inventori, dan pemantauan performa penjualan harian bisnis Anda secara real-time.",
     price: "Skema SaaS Ordo",
     shortPrice: "SaaS",
-    image: "/images/banner_clove.png",
+    image: "/images/banner_clove.webp",
     video: "/videos/clove.mp4",
-    poster: "/images/prod_ecommerce.png",
+    poster: "/images/prod_ecommerce.webp",
     icon: "zap",
     features: [
       "SaaS Murni Siap Pakai",
@@ -169,9 +169,9 @@ export const DEFAULT_PRODUCTS: DigitalProduct[] = [
       "Menggabungkan ketangkasan Clove dan fleksibilitas Safron yang disegmentasikan khusus untuk industri kesehatan—mulai dari apotek, klinik, hingga operasional layanan medis terintegrasi.",
     price: "Pasca Konsultasi & Briefing",
     shortPrice: "Health",
-    image: "/images/banner_kardamom.png",
+    image: "/images/banner_kardamom.webp",
     video: "/videos/kardamom.mp4",
-    poster: "/images/prod_db.png",
+    poster: "/images/prod_db.webp",
     icon: "database",
     features: [
       "Khusus Apotek & Klinik",
@@ -198,9 +198,9 @@ export const DEFAULT_PRODUCTS: DigitalProduct[] = [
       "Pengalaman kartu ucapan digital dan interaktif kelas premium yang dikustomisasi penuh—dirancang dengan estetika personal untuk momen korporat, undangan eksklusif, dan relasi strategis.",
     price: "Kustomisasi Premium",
     shortPrice: "Premium",
-    image: "/images/banner_cinnamon.png",
+    image: "/images/banner_cinnamon.webp",
     video: "/videos/cinnamon.mp4",
-    poster: "/images/proj_epsilon.png",
+    poster: "/images/proj_epsilon.webp",
     icon: "layers",
     features: [
       "Desain Personal & Eksklusif",
@@ -414,7 +414,7 @@ export const DEFAULT_GENESIS_ARCHIVE: CaseStudy[] = [
     title: "Aura Commerce Ecosystem",
     category: "Sistem Terintegrasi",
     desc: "Pengembangan arsitektur e-commerce multi-vendor dengan sistem analitik real-time sebagai ruang validasi modul perdagangan pada lini Safron.",
-    image: "/images/proj_aura.png",
+    image: "/images/proj_aura.webp",
   },
   {
     index: "GS-02",
@@ -423,7 +423,7 @@ export const DEFAULT_GENESIS_ARCHIVE: CaseStudy[] = [
     title: "Nexus Data Dashboard",
     category: "Pusat Data",
     desc: "Pembuatan dashboard analitik internal perusahaan dengan visualisasi performa operasional real-time dan tata kelola akses terpusat.",
-    image: "/images/proj_nexus.png",
+    image: "/images/proj_nexus.webp",
   },
   {
     index: "GS-03",
@@ -432,7 +432,7 @@ export const DEFAULT_GENESIS_ARCHIVE: CaseStudy[] = [
     title: "Epsilon Interactive Experience",
     category: "Pengalaman Digital",
     desc: "Kampanye dan pengalaman digital interaktif berdesain eksklusif yang meningkatkan keterlibatan dan retensi audiens korporat.",
-    image: "/images/proj_epsilon.png",
+    image: "/images/proj_epsilon.webp",
   },
 ];
 
@@ -478,7 +478,7 @@ export const DEFAULT_CMS_DATA: SiteCMSData = {
     subtitle:
       "Setiap bisnis punya cara kerja yang unik. Kami merancang sistem digital khusus yang mengikuti alur operasional Anda, bukan memaksa Anda menerima sesuatu yang setengah sempurna.",
     ctaLabel: "Lihat Produk",
-    heroImage: "/images/hero_tailor_transparent.png",
+    heroImage: "/images/hero_tailor_transparent.webp",
   },
   about: {
     eyebrow: "Tentang Kami · PT Helvetecha Digital Solusi",

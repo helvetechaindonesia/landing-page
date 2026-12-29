@@ -1,95 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import gsap from "gsap";
 import { ArrowUpRight } from "lucide-react";
 import { NAV_ITEMS } from "@/domain/defaults";
 import type { SheetTab } from "@/domain/types";
-import AboutSheet from "@/features/landing/components/AboutSheet";
 import ConsultMenu from "@/features/landing/components/ConsultMenu";
-import DocumentationSheet from "@/features/landing/components/DocumentationSheet";
-import EditorialSheet from "@/features/landing/components/EditorialSheet";
 import MobileBottomNav from "@/features/landing/components/MobileBottomNav";
-import PartnershipSheet from "@/features/landing/components/PartnershipSheet";
-import PolicySheet from "@/features/landing/components/PolicySheet";
-import ProductsSheet from "@/features/landing/components/ProductsSheet";
 import BrandLogo from "@/features/shared/BrandLogo";
 import { useSiteCMS } from "@/state/cms-context";
+
+const EditorialSheet = dynamic(
+  () => import("@/features/landing/components/EditorialSheet"),
+  { ssr: false }
+);
+const ProductsSheet = dynamic(
+  () => import("@/features/landing/components/ProductsSheet"),
+  { ssr: false }
+);
+const PartnershipSheet = dynamic(
+  () => import("@/features/landing/components/PartnershipSheet"),
+  { ssr: false }
+);
+const PolicySheet = dynamic(
+  () => import("@/features/landing/components/PolicySheet"),
+  { ssr: false }
+);
+const DocumentationSheet = dynamic(
+  () => import("@/features/landing/components/DocumentationSheet"),
+  { ssr: false }
+);
+const AboutSheet = dynamic(
+  () => import("@/features/landing/components/AboutSheet"),
+  { ssr: false }
+);
 
 export default function Home() {
   const { cms } = useSiteCMS();
   const [activeSheet, setActiveSheet] = useState<SheetTab | null>(null);
-  const pageRef = useRef<HTMLElement>(null);
+  const [hasOpenedSheet, setHasOpenedSheet] = useState(false);
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-reveal='header']",
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }
-      );
-      gsap.fromTo(
-        "[data-reveal='copy']",
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power3.out",
-          delay: 0.06,
-        }
-      );
-      gsap.fromTo(
-        "[data-reveal='cta']",
-        { y: 12 },
-        {
-          y: 0,
-          duration: 0.6,
-          ease: "power3.out",
-          delay: 0.16,
-        }
-      );
-      gsap.fromTo(
-        "[data-reveal='photo']",
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          ease: "power3.out",
-          delay: 0.2,
-        }
-      );
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, []);
+  const prefetchTab = (tab: SheetTab) => {
+    void import("@/features/landing/components/EditorialSheet");
+    if (tab === "produk") void import("@/features/landing/components/ProductsSheet");
+    else if (tab === "partnership") void import("@/features/landing/components/PartnershipSheet");
+    else if (tab === "kebijakan") void import("@/features/landing/components/PolicySheet");
+    else if (tab === "dokumentasi") void import("@/features/landing/components/DocumentationSheet");
+    else if (tab === "about") void import("@/features/landing/components/AboutSheet");
+  };
 
   const openTab = (tab: SheetTab) => {
+    setHasOpenedSheet(true);
     setActiveSheet(tab);
   };
 
   return (
-    <main
-      ref={pageRef}
-      className="relative w-full h-dvh overflow-hidden flex flex-col text-zinc-900"
-    >
+    <main className="relative w-full h-dvh overflow-hidden flex flex-col text-zinc-900">
       <div className="w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 shrink-0 relative z-30">
-        <header
-          data-reveal="header"
-          className="ref-header h-16 lg:h-[4.5rem] grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-4"
-        >
+        <header className="hv-reveal-header ref-header h-16 lg:h-[4.5rem] grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex items-center justify-start">
             <button
               type="button"
               onClick={() => openTab("about")}
+              onMouseEnter={() => prefetchTab("about")}
               aria-label="Tentang Helvetecha"
               className="hover:opacity-80 transition-opacity cursor-pointer flex items-center"
             >
@@ -106,6 +80,7 @@ export default function Home() {
                 key={item.id}
                 type="button"
                 onClick={() => openTab(item.id)}
+                onMouseEnter={() => prefetchTab(item.id)}
                 className="px-3.5 lg:px-4 py-1.5 rounded-full text-xs lg:text-[13px] font-medium text-zinc-700 hover:text-zinc-950 hover:bg-white transition-all duration-200 cursor-pointer"
               >
                 {item.label}
@@ -121,10 +96,7 @@ export default function Home() {
 
       <section className="flex-1 flex flex-col items-center justify-start min-h-0 w-full text-center relative pb-[70px] md:pb-0">
         <div className="ref-copy-block relative z-20 w-full max-w-[330px] sm:max-w-4xl mx-auto px-4 sm:px-8 pt-[6.5vh] sm:pt-12 lg:pt-[7vh] xl:pt-[8.5vh] flex flex-col items-center shrink-0">
-          <h1
-            data-reveal="copy"
-            className="flex flex-col items-center text-zinc-900 mb-2.5 sm:mb-3 lg:mb-3.5"
-          >
+          <h1 className="hv-reveal-copy-1 flex flex-col items-center text-zinc-900 mb-2.5 sm:mb-3 lg:mb-3.5">
             <span className="whitespace-nowrap text-[clamp(0.75rem,3.6vw,0.95rem)] sm:text-[clamp(1.05rem,min(1.85vw,2.55vh),1.7rem)] font-light tracking-[-0.015em] text-zinc-500 leading-snug">
               {cms.hero.headlineSetupPrefix}{" "}
               <span className="font-medium text-zinc-800">
@@ -141,17 +113,15 @@ export default function Home() {
             </span>
           </h1>
 
-          <p
-            data-reveal="copy"
-            className="text-[11px] sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[290px] sm:max-w-[740px] text-balance font-normal"
-          >
+          <p className="hv-reveal-copy-2 text-[11px] sm:text-sm lg:text-[14.5px] text-zinc-500 leading-relaxed max-w-[290px] sm:max-w-[740px] text-balance font-normal">
             {cms.hero.subtitle}
           </p>
 
-          <div data-reveal="cta" className="mt-4 sm:mt-5 lg:mt-6">
+          <div className="hv-reveal-cta mt-4 sm:mt-5 lg:mt-6">
             <button
               type="button"
               onClick={() => openTab("produk")}
+              onMouseEnter={() => prefetchTab("produk")}
               className="group inline-flex items-center gap-2.5 px-7 sm:px-9 py-3 sm:py-4 rounded-full bg-zinc-900 hover:bg-emerald-700 text-white text-[13px] sm:text-[15px] font-semibold tracking-wide transition-all duration-300 shadow-[0_16px_36px_-14px_rgba(24,24,27,0.55)] hover:shadow-[0_18px_38px_-12px_rgba(5,150,105,0.48)] hover:-translate-y-0.5 cursor-pointer"
             >
               <span>{cms.hero.ctaLabel}</span>
@@ -160,16 +130,14 @@ export default function Home() {
           </div>
         </div>
 
-        <div
-          data-reveal="photo"
-          className="absolute inset-x-0 bottom-[62px] md:relative md:bottom-auto lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-0 md:mt-2 lg:mt-auto flex items-end justify-center pointer-events-none overflow-hidden lg:overflow-visible"
-        >
+        <div className="hv-reveal-photo absolute inset-x-0 bottom-[62px] md:relative md:bottom-auto lg:absolute lg:inset-x-0 lg:bottom-0 z-10 w-full mt-0 md:mt-2 lg:mt-auto flex items-end justify-center pointer-events-none overflow-hidden lg:overflow-visible">
           <div className="relative w-[245vw] h-[62vh] min-h-[380px] max-h-[560px] md:w-[92vw] md:h-[380px] md:min-h-0 md:max-h-none lg:w-[min(78vw,1100px)] lg:h-[58vh] lg:max-h-[600px] shrink-0 flex items-end justify-center -mb-1">
             <Image
               src={cms.hero.heroImage}
               alt="Perancangan sistem digital khusus dengan presisi tinggi oleh Helvetecha"
               fill
               priority
+              fetchPriority="high"
               unoptimized={cms.hero.heroImage.startsWith("/uploads/")}
               sizes="(max-width: 768px) 245vw, (max-width: 1440px) 80vw, 1100px"
               className="object-contain object-bottom select-none pointer-events-none"
@@ -186,19 +154,21 @@ export default function Home() {
 
       <MobileBottomNav activeTab={activeSheet} onSelectTab={openTab} />
 
-      <EditorialSheet
-        activeTab={activeSheet}
-        onSwitchTab={setActiveSheet}
-        onClose={() => setActiveSheet(null)}
-      >
-        {activeSheet === "produk" && (
-          <ProductsSheet onNavigateTab={setActiveSheet} />
-        )}
-        {activeSheet === "partnership" && <PartnershipSheet />}
-        {activeSheet === "kebijakan" && <PolicySheet />}
-        {activeSheet === "dokumentasi" && <DocumentationSheet />}
-        {activeSheet === "about" && <AboutSheet onNavigateTab={setActiveSheet} />}
-      </EditorialSheet>
+      {hasOpenedSheet && (
+        <EditorialSheet
+          activeTab={activeSheet}
+          onSwitchTab={openTab}
+          onClose={() => setActiveSheet(null)}
+        >
+          {activeSheet === "produk" && (
+            <ProductsSheet onNavigateTab={openTab} />
+          )}
+          {activeSheet === "partnership" && <PartnershipSheet />}
+          {activeSheet === "kebijakan" && <PolicySheet />}
+          {activeSheet === "dokumentasi" && <DocumentationSheet />}
+          {activeSheet === "about" && <AboutSheet onNavigateTab={openTab} />}
+        </EditorialSheet>
+      )}
     </main>
   );
 }

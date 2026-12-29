@@ -17,6 +17,7 @@ import {
   syncDocuments,
   syncGenesisArchive,
 } from "@/repositories/documents.repository";
+import { deleteCmsMediaUrls } from "@/repositories/media.repository";
 import {
   listPartners,
   listWorkflowSteps,
@@ -101,6 +102,36 @@ export async function readSiteCMS(
   };
 }
 
+function collectReferencedMediaUrls(data: SiteCMSData): Set<string> {
+  const urls = new Set<string>();
+  const add = (u?: string | null) => {
+    if (u && u.trim()) urls.add(u.trim());
+  };
+
+  add(data.hero?.heroImage);
+  add(data.userProfile?.avatarUrl);
+  for (const p of data.products || []) {
+    add(p.image);
+    add(p.video);
+    add(p.poster);
+  }
+  for (const partner of data.partners || []) {
+    add(partner.logoUrl);
+  }
+  for (const doc of data.documents || []) {
+    add(doc.fileUrl);
+  }
+  for (const g of data.genesisArchive || []) {
+    add(g.image);
+    add(g.fileUrl);
+  }
+  for (const m of data.teamMembers || []) {
+    add(m.avatarUrl);
+  }
+
+  return urls;
+}
+
 export async function writeSiteCMS(
   patch: Partial<SiteCMSData>,
   reset = false,
@@ -136,6 +167,10 @@ export async function writeSiteCMS(
     }
     sanitizedLogoSvg = processed.svg || "";
   }
+
+  const previousMediaUrls = reset
+    ? new Set<string>()
+    : collectReferencedMediaUrls(current);
 
   const nextBrand: BrandIdentityCMS = {
     ...rawNextBrand,
@@ -249,7 +284,20 @@ export async function writeSiteCMS(
     userProfile: nextUserProfile,
   });
 
-  return readSiteCMS(supabase, true);
+  const updated = await readSiteCMS(supabase, true);
+
+  // Automatic orphan cleanup: remove replaced/deleted Supabase Storage assets
+  if (!reset && previousMediaUrls.size > 0) {
+    const nextMediaUrls = collectReferencedMediaUrls(updated);
+    const orphaned = Array.from(previousMediaUrls).filter(
+      (url) => !nextMediaUrls.has(url)
+    );
+    if (orphaned.length > 0) {
+      await deleteCmsMediaUrls(supabase, orphaned);
+    }
+  }
+
+  return updated;
 }
 
 export async function listCatalogProducts(
