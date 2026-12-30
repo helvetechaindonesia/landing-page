@@ -1,6 +1,9 @@
 import path from "path";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { uploadCmsMedia } from "@/repositories/media.repository";
+import {
+  createSignedCmsMediaUpload,
+  uploadCmsMedia,
+} from "@/repositories/media.repository";
 
 export const ALLOWED_MEDIA_EXTENSIONS = new Set([
   ".png",
@@ -244,5 +247,36 @@ export async function processAndUploadMedia(
     originalName: file.name,
     sizeBytes: file.size,
     storage: stored.storage,
+  };
+}
+
+export async function prepareSignedMediaUpload(
+  supabase: SupabaseClient,
+  descriptor: { name: string; size: number; type?: string }
+) {
+  const validation = validateMediaDescriptor(descriptor);
+  if (!validation.valid) {
+    return { ok: false as const, status: 400, error: validation.error! };
+  }
+
+  const safeBase = path
+    .basename(descriptor.name, validation.ext)
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]/g, "-")
+    .slice(0, 48);
+  const fileName = `${safeBase || "asset"}-${Date.now()}${validation.ext}`;
+  const storagePath = `${validation.folder}/${fileName}`;
+
+  const target = await createSignedCmsMediaUpload(supabase, storagePath);
+
+  return {
+    ok: true as const,
+    status: 200,
+    signedUrl: target.signedUrl,
+    token: target.token,
+    path: target.path,
+    url: target.publicUrl,
+    fileName,
+    contentType: validation.contentType,
   };
 }

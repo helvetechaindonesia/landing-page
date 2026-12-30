@@ -44,6 +44,45 @@ export async function uploadCmsMedia(
   return { url: `/uploads/${opts.fileName}`, storage: "local" };
 }
 
+export interface SignedUploadTarget {
+  signedUrl: string;
+  token: string;
+  path: string;
+  publicUrl: string;
+}
+
+export async function createSignedCmsMediaUpload(
+  supabase: SupabaseClient,
+  storagePath: string
+): Promise<SignedUploadTarget> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    throw new Error(
+      "Supabase Storage belum terkonfigurasi untuk unggahan langsung."
+    );
+  }
+
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKETS.CMS_MEDIA)
+    .createSignedUploadUrl(storagePath, { upsert: false });
+
+  if (error || !data?.signedUrl) {
+    throw new Error(
+      `Gagal membuat tautan unggah Supabase: ${error?.message || "Unknown error"}`
+    );
+  }
+
+  const { data: pub } = supabase.storage
+    .from(STORAGE_BUCKETS.CMS_MEDIA)
+    .getPublicUrl(storagePath);
+
+  return {
+    signedUrl: data.signedUrl,
+    token: data.token,
+    path: data.path,
+    publicUrl: pub.publicUrl,
+  };
+}
+
 export function extractCmsMediaStoragePath(url?: string | null): string | null {
   if (!url) return null;
   const marker = `/storage/v1/object/public/${STORAGE_BUCKETS.CMS_MEDIA}/`;

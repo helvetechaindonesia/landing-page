@@ -127,13 +127,14 @@ export default function ProductVideoCard({
       }}
     >
       <video
+        key={product.video}
         ref={videoRef}
         src={product.video}
-        poster={product.poster}
+        poster={product.poster || undefined}
         loop
         muted={!isActive || isMuted}
         playsInline
-        preload="none"
+        preload={product.poster ? "none" : "metadata"}
         className="w-full h-full object-cover select-none pointer-events-none"
       />
 

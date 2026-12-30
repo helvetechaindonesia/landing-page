@@ -42,10 +42,25 @@ export async function getCachedPublicSiteCMS(): Promise<SiteCMSData> {
   }
 }
 
-export function invalidatePublicSiteCMS(): void {
+export function invalidatePublicSiteCMS(productSlugs?: string[]): void {
   try {
     revalidateTag(SITE_CMS_CACHE_TAG, { expire: 0 });
     revalidatePath("/", "layout");
+    revalidatePath("/", "page");
+    revalidatePath("/p/[slug]", "page");
+    revalidatePath("/about", "page");
+    revalidatePath("/privacy", "page");
+    revalidatePath("/terms", "page");
+    revalidatePath("/sla", "page");
+
+    if (productSlugs && productSlugs.length > 0) {
+      for (const rawSlug of productSlugs) {
+        const slug = rawSlug.trim().toLowerCase();
+        if (slug) {
+          revalidatePath(`/p/${slug}`, "page");
+        }
+      }
+    }
   } catch {
     // Ignore outside Next.js request context (e.g. unit tests)
   }

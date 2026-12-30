@@ -83,6 +83,7 @@ export default function ProductHeroSection({
         className="lg:col-span-6 relative w-full aspect-[16/10] flex items-center justify-center"
       >
         <Image
+          key={product.image}
           src={product.image}
           alt={`Tampilan produk ${product.title}`}
           fill

@@ -67,6 +67,20 @@ export function CMSProvider({
   const [saving, setSaving] = useState(false);
   const fullLoadedRef = useRef(Boolean(initialCms));
   const inflightRef = useRef<Promise<void> | null>(null);
+  const versionRef = useRef<string>(
+    initialCms?.updatedAt || initialShell?.updatedAt || ""
+  );
+
+  useEffect(() => {
+    const incomingVersion =
+      initialCms?.updatedAt || initialShell?.updatedAt || "";
+    if (incomingVersion && incomingVersion !== versionRef.current) {
+      versionRef.current = incomingVersion;
+      if (!initialCms) {
+        fullLoadedRef.current = false;
+      }
+    }
+  }, [initialCms, initialShell]);
 
   const refreshCms = useCallback(async () => {
     try {
@@ -74,6 +88,7 @@ export function CMSProvider({
       if (res.ok) {
         const data = (await res.json()) as SiteCMSData;
         setCms(data);
+        versionRef.current = data.updatedAt || "";
         fullLoadedRef.current = true;
       }
     } catch {
@@ -89,10 +104,18 @@ export function CMSProvider({
 
     const promise = (async () => {
       try {
-        const res = await fetch("/api/cms");
+        const version = versionRef.current;
+        const endpoint = version
+          ? `/api/cms?v=${encodeURIComponent(version)}`
+          : "/api/cms";
+        const res = await fetch(
+          endpoint,
+          version ? undefined : { cache: "no-store" }
+        );
         if (res.ok) {
           const data = (await res.json()) as SiteCMSData;
           setCms(data);
+          versionRef.current = data.updatedAt || version;
           fullLoadedRef.current = true;
         }
       } catch {

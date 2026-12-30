@@ -128,6 +128,8 @@ async function compressImageToWebP(file: File): Promise<File> {
   }
 }
 
+const DIRECT_UPLOAD_THRESHOLD_BYTES = 4 * 1024 * 1024;
+
 export function FileUploadButton({
   accept,
   label,
@@ -148,21 +150,71 @@ export function FileUploadButton({
     setError(null);
     try {
       const file = await compressImageToWebP(rawFile);
+
+      // Large media (e.g. MP4 > 4 MB) bypasses Vercel's 4.5 MB serverless body limit via signed Supabase upload
+      if (file.size > DIRECT_UPLOAD_THRESHOLD_BYTES) {
+        const signRes = await fetch("/api/cms/upload/signed", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+          }),
+        });
+        const signJson = (await signRes.json().catch(() => null)) as {
+          ok?: boolean;
+          signedUrl?: string;
+          url?: string;
+          contentType?: string;
+          error?: string;
+        } | null;
+
+        if (!signRes.ok || !signJson?.ok || !signJson.signedUrl || !signJson.url) {
+          setError(signJson?.error || "Gagal menyiapkan unggahan file besar.");
+          return;
+        }
+
+        const putRes = await fetch(signJson.signedUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type":
+              signJson.contentType || file.type || "application/octet-stream",
+            "x-upsert": "false",
+          },
+          body: file,
+        });
+
+        if (!putRes.ok) {
+          setError(`Upload langsung gagal (HTTP ${putRes.status}).`);
+          return;
+        }
+
+        onUploaded(signJson.url);
+        return;
+      }
+
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/cms/upload", {
         method: "POST",
         body: formData,
       });
-      const json = (await res.json()) as {
-        ok: boolean;
+
+      if (res.status === 413) {
+        setError("Ukuran file melebihi batas unggah server.");
+        return;
+      }
+
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
         url?: string;
         error?: string;
-      };
-      if (json.ok && json.url) {
+      } | null;
+      if (res.ok && json?.ok && json.url) {
         onUploaded(json.url);
       } else {
-        setError(json.error || "Upload gagal.");
+        setError(json?.error || "Upload gagal.");
       }
     } catch {
       setError("Gagal mengunggah file.");

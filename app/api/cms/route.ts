@@ -17,6 +17,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const requestUrl = new URL(request.url);
+    const hasVersion = Boolean(requestUrl.searchParams.get("v"));
+    const publicCacheControl = hasVersion
+      ? "public, s-maxage=3600, stale-while-revalidate=86400"
+      : "public, max-age=0, s-maxage=0, must-revalidate";
+
     const cookieHeader = request.headers.get("cookie") || "";
     const hasAuthCookie = /\bsb-[a-z0-9-]+-auth-token/i.test(cookieHeader);
 
@@ -25,7 +31,7 @@ export async function GET(request: Request) {
       const publicData = await getCachedPublicSiteCMS();
       return NextResponse.json(publicData, {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+          "Cache-Control": publicCacheControl,
         },
       });
     }
@@ -45,7 +51,7 @@ export async function GET(request: Request) {
     const publicData = await getCachedPublicSiteCMS();
     return NextResponse.json(publicData, {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        "Cache-Control": publicCacheControl,
       },
     });
   } catch (err) {
@@ -94,7 +100,7 @@ export async function POST(request: Request) {
     }
 
     const saved = await writeSiteCMS(body, Boolean(body.reset), supabase);
-    invalidatePublicSiteCMS();
+    invalidatePublicSiteCMS(saved.products.map((p) => p.id));
     return NextResponse.json({ ok: true, data: saved });
   } catch (err) {
     return NextResponse.json(

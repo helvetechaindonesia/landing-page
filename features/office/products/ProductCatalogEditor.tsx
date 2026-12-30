@@ -384,7 +384,10 @@ export default function ProductCatalogEditor({
                   accept="video/mp4,video/webm"
                   label="Upload MP4"
                   onUploaded={(url) =>
-                    onUpdateProduct(activeProduct.id, { video: url })
+                    onUpdateProduct(activeProduct.id, {
+                      video: url,
+                      poster: "",
+                    })
                   }
                 />
               </div>
@@ -403,7 +406,7 @@ export default function ProductCatalogEditor({
               <video
                 key={activeProduct.video}
                 src={activeProduct.video}
-                poster={activeProduct.poster}
+                poster={activeProduct.poster || undefined}
                 autoPlay
                 loop
                 muted

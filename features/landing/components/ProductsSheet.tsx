@@ -102,13 +102,14 @@ function MobileVideoReelCard({
       className="relative w-full h-full rounded-[2rem] overflow-hidden bg-zinc-950 border border-zinc-900/15 shadow-[0_24px_54px_-18px_rgba(15,23,42,0.42)]"
     >
       <video
+        key={product.video}
         ref={videoRef}
         src={product.video}
-        poster={product.poster}
+        poster={product.poster || undefined}
         loop
         muted={!isActive || isMuted}
         playsInline
-        preload="none"
+        preload={product.poster ? "none" : "metadata"}
         className="w-full h-full object-cover select-none pointer-events-none"
       />
 
@@ -197,7 +198,7 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
           {/* Banner Produk dengan tombol < > melayang di kiri & kanan */}
           <div className="relative w-full aspect-[16/10] flex items-center justify-center">
             <Image
-              key={activeProduct.id}
+              key={`${activeProduct.id}:${activeProduct.image}`}
               src={activeProduct.image}
               alt={`Tampilan perangkat ${activeProduct.title}`}
               fill
@@ -286,7 +287,7 @@ export default function ProductsSheet({ onNavigateTab }: ProductsSheetProps) {
 
             <div className="relative flex-1 aspect-[16/9] flex items-center justify-center">
               <Image
-                key={activeProduct.id}
+                key={`${activeProduct.id}:${activeProduct.image}`}
                 src={activeProduct.image}
                 alt={`Tampilan perangkat ${activeProduct.title}`}
                 fill

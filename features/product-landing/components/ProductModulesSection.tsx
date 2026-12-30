@@ -81,13 +81,14 @@ export default function ProductModulesSection({
           className="relative w-[280px] sm:w-[320px] lg:w-full aspect-[9/16] rounded-[2rem] overflow-hidden bg-zinc-950 border border-zinc-900/15 shadow-[0_28px_60px_-20px_rgba(15,23,42,0.38)] cursor-pointer"
         >
           <video
+            key={product.video}
             ref={videoRef}
             src={product.video}
-            poster={product.poster}
+            poster={product.poster || undefined}
             loop
             muted={isMuted}
             playsInline
-            preload="none"
+            preload={product.poster ? "none" : "metadata"}
             className="w-full h-full object-cover select-none pointer-events-none"
           />
 
